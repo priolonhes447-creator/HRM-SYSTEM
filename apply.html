@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Job Application Portal - HRMS Recruitment</title>
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- FontAwesome for Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -14,50 +14,53 @@
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:'DM Sans', sans-serif;
+    font-family:'Poppins', sans-serif;
 }
 
 :root{
-    --primary:#087E78;
-    --primary-dark:#075E59;
-    --secondary:#D87350;
-    --accent:#378866;
-    --background:#F3F7F5;
+    --primary:#2F80ED;
+    --primary-dark:#1E6AD1;
+    --secondary:#56CCF2;
+    --accent:#27AE60;
+    --background:#F8FAFC;
     --card:#FFFFFF;
-    --text:#1D302E;
-    --text-secondary:#637572;
-    --border:#DCE7E3;
-    --danger:#B93A3A;
+    --text:#1F2937;
+    --text-secondary:#6B7280;
+    --border:#EEF2F7;
+    --danger:#EF4444;
 }
 
 body{
-    background:
-    radial-gradient(circle at top right,#56CCF215,transparent 40%),
-    radial-gradient(circle at bottom left,#2F80ED10,transparent 35%),
-    #F8FAFC;
+    padding:42px 20px 28px;
+    background-color:var(--background);
+    background-image:linear-gradient(rgba(47,128,237,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(47,128,237,.035) 1px,transparent 1px);
+    background-size:32px 32px;
     min-height:100vh;
     display:flex;
     flex-direction:column;
     align-items:center;
-    padding:30px 15px;
 }
 
 .apply-container{
     width:100%;
-    max-width:760px;
+    max-width:880px;
+    animation:portalEnter .45s ease both;
 }
 
 .brand-header{
-    text-align:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    text-align:left;
     margin-bottom:25px;
 }
 
 .logo-img{
-    width:auto;
-    max-width:140px;
-    height:90px;
+    max-width:90px;
+    height:70px;
     object-fit:contain;
-    margin-bottom:10px;
+    margin:0;
 }
 
 .brand-header h1{
@@ -74,31 +77,145 @@ body{
 
 .apply-card{
     background:var(--card);
-    border-radius:24px;
-    padding:40px;
+    border-radius:12px;
+    padding:34px 38px;
     border:1px solid var(--border);
-    box-shadow:
-        0 10px 30px rgba(47,128,237,.08),
-        0 2px 8px rgba(0,0,0,.04);
+    box-shadow:0 12px 34px rgba(31,41,55,.07);
+}
+
+/* Step Wizard Progress Bar */
+.step-wizard{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+    margin-bottom:32px;
+    padding:0 10px;
+}
+
+.step-wizard::before{
+    content:'';
+    position:absolute;
+    top:20px;
+    left:40px;
+    right:40px;
+    height:3px;
+    background:#E2E8F0;
+    z-index:1;
+}
+
+.step-wizard-progress{
+    position:absolute;
+    top:20px;
+    left:40px;
+    height:3px;
+    background:var(--primary);
+    z-index:2;
+    transition:width 0.35s ease;
+    width:0%;
+}
+
+.step-item{
+    position:relative;
+    z-index:3;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:transparent;
+    text-align:center;
+    flex:1;
+}
+
+.step-circle{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:#FFFFFF;
+    border:3px solid #CBD5E1;
+    color:#64748B;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    font-weight:700;
+    transition:all 0.3s ease;
+    box-shadow:0 2px 6px rgba(0,0,0,0.04);
+}
+
+.step-label{
+    margin-top:8px;
+    font-size:12.5px;
+    font-weight:600;
+    color:#64748B;
+    transition:color 0.3s ease;
+}
+
+.step-item.active .step-circle{
+    border-color:var(--primary);
+    background:var(--primary);
+    color:#FFFFFF;
+    box-shadow:0 4px 12px rgba(47,128,237,0.35);
+}
+
+.step-item.active .step-label{
+    color:var(--primary);
+    font-weight:700;
+}
+
+.step-item.completed .step-circle{
+    border-color:var(--accent);
+    background:var(--accent);
+    color:#FFFFFF;
+}
+
+.step-item.completed .step-label{
+    color:var(--accent);
 }
 
 .section-title{
-    font-size:16px;
-    font-weight:600;
-    color:var(--primary);
-    margin-bottom:15px;
-    padding-bottom:8px;
-    border-bottom:2px solid #EFF6FF;
+    font-size:15px;
+    font-weight:700;
+    color:var(--text);
+    margin:10px 0 18px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--border);
     display:flex;
     align-items:center;
     gap:8px;
 }
 
+.section-title i{
+    color:var(--primary);
+}
+
+.step-header{
+    margin-bottom:20px;
+}
+
+.step-header h2{
+    font-size:19px;
+    font-weight:700;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.step-header h2 i{
+    color:var(--primary);
+}
+
+.step-header p{
+    font-size:13px;
+    color:var(--text-secondary);
+    margin-top:4px;
+}
+
 .form-grid{
     display:grid;
-    grid-template-columns: 1fr 1fr;
-    gap:20px;
-    margin-bottom:25px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px 20px;
+    margin-bottom:24px;
 }
 
 .form-group{
@@ -107,14 +224,14 @@ body{
 }
 
 .form-group.full-width{
-    grid-column: span 2;
+    grid-column:span 2;
 }
 
 label{
     font-size:13px;
     font-weight:600;
     color:var(--text);
-    margin-bottom:6px;
+    margin-bottom:7px;
 }
 
 label span.required{
@@ -122,63 +239,258 @@ label span.required{
 }
 
 input, select, textarea{
-    width:100%;
-    padding:12px 14px;
-    border:1px solid #D1D5DB;
-    border-radius:10px;
+    min-height:46px;
+    padding:11px 13px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:#FFFFFF;
+    color:var(--text);
     font-size:14px;
     outline:none;
-    transition:border-color 0.2s, box-shadow 0.2s;
-    background:#F9FAFB;
+    font-family:inherit;
+    transition:border-color .18s,box-shadow .18s,background .18s;
 }
 
 input:focus, select:focus, textarea:focus{
     border-color:var(--primary);
-    background:white;
-    box-shadow:0 0 0 3px rgba(47,128,237,0.12);
+    box-shadow:0 0 0 3px rgba(47,128,237,.15);
+}
+
+.requirement-note{
+    display:flex;
+    gap:13px;
+    align-items:flex-start;
+    padding:15px 16px;
+    margin-bottom:17px;
+    border:1px solid #D0E4FA;
+    border-left:3px solid var(--primary);
+    background:#F0F7FF;
+    border-radius:6px;
+}
+
+.requirement-note i{
+    margin-top:2px;
+    color:var(--primary);
+}
+
+.requirement-note strong{
+    display:block;
+    margin-bottom:3px;
+    color:var(--text);
+    font-size:13px;
+}
+
+.requirement-note p, .field-hint{
+    color:var(--text-secondary);
+    font-size:12px;
+    line-height:1.5;
+}
+
+.requirement-note ul{
+    margin:5px 0 0;
+    padding-left:18px;
+    color:var(--text-secondary);
+    font-size:12px;
+    line-height:1.6;
+}
+
+.requirement-note li+li{
+    margin-top:3px;
+}
+
+.upload-control{
+    min-height:54px;
+    padding:10px;
+}
+
+.upload-name{
+    margin-top:7px;
+    color:var(--text-secondary);
+    font-size:12px;
+}
+
+/* Step Navigation Buttons */
+.step-nav-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    margin-top:28px;
+    padding-top:20px;
+    border-top:1px solid #F1F5F9;
+}
+
+.btn-nav{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    min-height:48px;
+    padding:12px 24px;
+    border-radius:6px;
+    font-size:14.5px;
+    font-weight:600;
+    cursor:pointer;
+    border:none;
+    transition:background .18s, transform .18s;
+}
+
+.btn-prev{
+    background:#F1F5F9;
+    color:#334155;
+    border:1px solid #CBD5E1;
+}
+
+.btn-prev:hover{
+    background:#E2E8F0;
+}
+
+.btn-next{
+    background:var(--primary);
+    color:#FFFFFF;
+    margin-left:auto;
+}
+
+.btn-next:hover{
+    background:var(--primary-dark);
+    transform:translateY(-1px);
 }
 
 .btn-submit{
-    width:100%;
-    padding:16px;
+    min-height:50px;
+    padding:13px 26px;
     border:none;
-    border-radius:12px;
-    background:linear-gradient(135deg, #2F80ED 0%, #1D68D8 100%);
+    border-radius:6px;
+    background:var(--primary);
     color:white;
-    font-size:16px;
+    font-size:15px;
     font-weight:600;
     cursor:pointer;
-    transition:all 0.2s ease;
-    box-shadow:0 8px 20px rgba(47,128,237,0.25);
+    transition:background .18s, transform .18s;
     display:flex;
     align-items:center;
     justify-content:center;
     gap:10px;
+    margin-left:auto;
 }
 
 .btn-submit:hover{
-    transform:translateY(-2px);
-    box-shadow:0 12px 25px rgba(47,128,237,0.35);
+    background:var(--primary-dark);
+    transform:translateY(-1px);
 }
 
-.btn-submit:disabled{
+.btn-submit:disabled, .btn-next:disabled{
     opacity:0.6;
     cursor:not-allowed;
     transform:none;
 }
 
+/* Review Summary Cards */
+.review-card{
+    background:#F8FAFC;
+    border:1px solid #E2E8F0;
+    border-radius:8px;
+    padding:18px 20px;
+    margin-bottom:16px;
+}
+
+.review-card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    padding-bottom:8px;
+    border-bottom:1px solid #E2E8F0;
+}
+
+.review-card-title{
+    font-size:14px;
+    font-weight:700;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.review-card-title i{
+    color:var(--primary);
+}
+
+.btn-edit-step{
+    background:transparent;
+    border:none;
+    color:var(--primary);
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:4px 8px;
+    border-radius:4px;
+}
+
+.btn-edit-step:hover{
+    background:#EFF6FF;
+}
+
+.review-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+    gap:10px 16px;
+}
+
+.review-item{
+    font-size:13px;
+}
+
+.review-item span{
+    display:block;
+    font-size:11.5px;
+    color:#64748B;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    margin-bottom:2px;
+}
+
+.review-item strong{
+    color:#0F172A;
+    font-weight:600;
+    word-break:break-word;
+}
+
+.review-files-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:10px;
+}
+
+.review-file-badge{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#FFFFFF;
+    border:1px solid #E2E8F0;
+    border-radius:6px;
+    padding:8px 12px;
+    font-size:12.5px;
+    color:#334155;
+}
+
+.review-file-badge i{
+    color:var(--accent);
+}
+
+.review-file-badge.missing i{
+    color:#94A3B8;
+}
+
 .alert-box{
     padding:14px 18px;
-    border-radius:12px;
+    border-radius:6px;
     font-size:14px;
     margin-bottom:20px;
     display:none;
-}
-
-.alert-success{
-    background:#DEF7EC;
-    color:#03543F;
-    border:1px solid #BCF0DA;
 }
 
 .alert-danger{
@@ -206,74 +518,77 @@ input:focus, select:focus, textarea:focus{
     margin-bottom:20px;
 }
 
+.consent-group{
+    margin-top:18px;
+    padding:14px 16px;
+    background:#F8FAFC;
+    border:1px solid var(--border);
+    border-radius:6px;
+    text-align:left;
+}
+
+.consent-label{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    cursor:pointer;
+    margin-bottom:0;
+    user-select:none;
+}
+
+input[type="checkbox"].consent-checkbox{
+    min-height:18px!important;
+    height:18px!important;
+    width:18px!important;
+    min-width:18px!important;
+    margin:3px 0 0!important;
+    padding:0!important;
+    cursor:pointer;
+    accent-color:var(--primary);
+    flex-shrink:0;
+}
+
+.consent-text{
+    display:flex;
+    flex-direction:column;
+}
+
+.consent-title{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--text);
+    line-height:1.4;
+}
+
+.consent-desc{
+    font-size:12.5px;
+    color:var(--text-secondary);
+    line-height:1.45;
+    margin-top:4px;
+}
+
+@keyframes portalEnter{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
 @media(max-width:640px){
-    .apply-card{ padding:25px 18px; border-radius:18px; }
-    .form-grid{ grid-template-columns:1fr; gap:15px; }
-    .form-group.full-width{ grid-column: span 1; }
-    input, select, textarea{ font-size:16px; } /* Prevent mobile Safari zoom */
+    body{padding:24px 12px 18px;}
+    .brand-header{gap:12px;}
+    .brand-header h1{font-size:20px;}
+    .brand-header p{font-size:13px;}
+    .logo-img{max-width:66px;height:54px;}
+    .apply-card{padding:22px 16px;border-radius:8px;}
+    .form-grid{grid-template-columns:1fr;gap:15px;}
+    .form-group.full-width{grid-column:span 1;}
+    .step-label{display:none;}
+    .step-wizard{margin-bottom:24px;}
+    .step-wizard::before{left:20px;right:20px;}
+    .step-wizard-progress{left:20px;}
+    .step-circle{width:34px;height:34px;font-size:12.5px;}
+    .step-header h2{font-size:17px;}
+    .btn-nav{padding:10px 18px;font-size:13.5px;}
 }
-
-@media (max-width: 480px) {
-    body {
-        padding: 18px 12px 20px;
-    }
-    .apply-container {
-        max-width: 100%;
-    }
-    .brand-header {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 10px;
-    }
-    .brand-header h1 {
-        font-size: 20px;
-    }
-    .apply-card {
-        padding: 18px 14px;
-        border-radius: 12px;
-    }
-    .requirement-note {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-    }
-    .btn-submit {
-        min-height: 48px;
-        font-size: 15px;
-    }
-    input, select, textarea {
-        min-height: 46px;
-    }
-}
-
-body{padding:42px 20px 28px;background-color:var(--background);background-image:linear-gradient(rgba(8,126,120,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(8,126,120,.035) 1px,transparent 1px);background-size:32px 32px}
-.apply-container{max-width:880px;animation:portalEnter .45s ease both}
-.brand-header{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left}
-.logo-img{max-width:90px;height:70px;margin:0}
-.brand-header h1,.section-title{font-family:'Manrope',sans-serif}
-.brand-header h1{font-weight:800}
-.apply-card{padding:34px 38px;border-radius:8px;box-shadow:0 12px 34px rgba(29,48,46,.07)}
-.section-title{margin:8px 0 17px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;font-weight:800}
-.section-title i{color:var(--primary)}
-.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px;margin-bottom:28px}
-.form-grid>.full-width{grid-column:span 2}
-label{font-weight:700;margin-bottom:7px}
-input,select,textarea{min-height:46px;padding:11px 13px;border:1px solid #C9D6D2;border-radius:5px;background:#FBFCFC;color:var(--text);font-family:inherit;transition:border-color .18s,box-shadow .18s,background .18s}
-input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(8,126,120,.12)}
-.requirement-note{display:flex;gap:13px;align-items:flex-start;padding:15px 16px;margin-bottom:17px;border:1px solid #C5DFD8;border-left:3px solid var(--primary);background:#F2F8F5}
-.requirement-note i{margin-top:2px;color:var(--primary)}
-.requirement-note strong{display:block;margin-bottom:3px;color:var(--text);font-size:13px}
-.requirement-note p,.field-hint{color:var(--text-secondary);font-size:12px;line-height:1.5}
-.upload-control{min-height:58px;padding:10px}
-.upload-name{margin-top:7px;color:var(--text-secondary);font-size:12px}
-.btn-submit{min-height:52px;padding:14px 18px;border-radius:5px;background:var(--primary);box-shadow:none;font-size:15px;font-weight:700;transition:background .18s,transform .18s}
-.btn-submit:hover{transform:translateY(-1px);background:var(--primary-dark);box-shadow:none}
-.alert-box,.success-icon{border-radius:5px}
-.success-icon{background:#E4F3ED;color:var(--primary)}
-@keyframes portalEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:640px){body{padding:24px 12px 18px}.brand-header{gap:12px}.brand-header h1{font-size:20px}.brand-header p{font-size:13px}.logo-img{max-width:66px;height:54px}.apply-card{padding:24px 18px;border-radius:6px}.form-grid>.full-width{grid-column:span 1}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -292,165 +607,353 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0
         
         <div id="alertBox" class="alert-box"></div>
 
-        <form id="applicantForm" onsubmit="submitApplication(event)">
+        <!-- Multi-Step Progress Indicator -->
+        <div class="step-wizard" id="stepWizard" aria-label="Application Steps">
+            <div class="step-wizard-progress" id="stepWizardProgress"></div>
             
-            <div class="section-title">
-                <i class="fa-solid fa-briefcase"></i> Position Details
+            <div class="step-item active" id="wizard-step-1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Position Applied</div>
             </div>
-            <div class="form-grid">
-                <div class="form-group full-width">
-                    <label for="position">Position Applied For</label>
-                    <select id="position" name="position" required>
-                        <option value="">Select a position...</option>
-                        <option value="Driver">Driver</option>
-                        <option value="Staff">Staff</option>
-                        <option value="Cashier">Cashier</option>
-                        <option value="Team Leader">Team Leader</option>
-                    </select>
+            <div class="step-item" id="wizard-step-2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Information</div>
+            </div>
+            <div class="step-item" id="wizard-step-3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Government &amp; Contact</div>
+            </div>
+            <div class="step-item" id="wizard-step-4">
+                <div class="step-circle">4</div>
+                <div class="step-label">Document Uploads</div>
+            </div>
+            <div class="step-item" id="wizard-step-5">
+                <div class="step-circle">5</div>
+                <div class="step-label">Review &amp; Submit</div>
+            </div>
+        </div>
+
+        <form id="applicantForm" onsubmit="submitApplication(event)" novalidate>
+            <input type="hidden" id="job_posting_id" name="job_posting_id" value="">
+            <!-- ================= STEP 1: POSITION APPLIED ================= -->
+            <div class="form-step-panel" id="step-panel-1">
+                <div class="step-header">
+                    <h2><i class="fa-solid fa-briefcase"></i> Step 1: Position Applied</h2>
+                    <p>Your selected position from the Job Posting Website will appear here automatically.</p>
+                </div>
+
+                <div class="section-title">
+                    <i class="fa-solid fa-briefcase"></i> Position Details
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="position">Position Applied For <span class="required">*</span></label>
+                        <input id="position" name="position" type="text" required readonly aria-required="true" placeholder="Choose a position on the Job Posting Website">
+                        <small id="positionSelectionHint">Choose a job on the <a href="JOB%20POSTING%20WEBSITE.html">Job Posting Website</a> to populate this field.</small>
+                    </div>
+                    <div class="requirement-note full-width" id="positionQualificationNote" role="status" aria-live="polite">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <div>
+                            <strong id="positionQualificationTitle">Position qualifications</strong>
+                            <ul id="positionQualificationList"><li>Choose a position from the Job Posting Website to view its qualifications.</li></ul>
+                            <p id="positionQualificationHint">Age eligibility is checked when you continue. Driver applicants must upload a Professional Driver’s License with Code B1. Other qualifications are reviewed by HR.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-nav-actions">
+                    <div></div>
+                    <button type="button" class="btn-nav btn-next" onclick="goToStep(2)" disabled>
+                        Next: Information <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="section-title">
-                <i class="fa-solid fa-user"></i> Personal Information
-            </div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>First Name <span class="required">*</span></label>
-                    <input type="text" id="first_name" name="first_name" required autocapitalize="words" placeholder="First name">
+            <!-- ================= STEP 2: PERSONAL INFORMATION ================= -->
+            <div class="form-step-panel" id="step-panel-2" style="display:none;">
+                <div class="step-header">
+                    <h2><i class="fa-solid fa-user"></i> Step 2: Information</h2>
+                    <p>Provide your basic personal and contact information.</p>
                 </div>
-                <div class="form-group">
-                    <label>Middle Name</label>
-                    <input type="text" id="middle_name" name="middle_name" autocapitalize="words" placeholder="Middle name (optional)">
+
+                <div class="section-title">
+                    <i class="fa-solid fa-user"></i> Personal Information
                 </div>
-                <div class="form-group">
-                    <label>Surname / Last Name <span class="required">*</span></label>
-                    <input type="text" id="surname" name="surname" required autocapitalize="words" placeholder="Surname">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>First Name <span class="required">*</span></label>
+                        <input type="text" id="first_name" name="first_name" required autocapitalize="words" placeholder="First name">
+                    </div>
+                    <div class="form-group">
+                        <label>Middle Name</label>
+                        <input type="text" id="middle_name" name="middle_name" autocapitalize="words" placeholder="Middle name (optional)">
+                    </div>
+                    <div class="form-group">
+                        <label>Surname / Last Name <span class="required">*</span></label>
+                        <input type="text" id="surname" name="surname" required autocapitalize="words" placeholder="Surname">
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender <span class="required">*</span></label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select gender...</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" required autocapitalize="off" placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="phone" name="phone" required autocapitalize="off" inputmode="numeric" maxlength="11" pattern="[0-9]{1,11}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)" title="Enter no more than 11 digits." placeholder="0917 000 0000">
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth <span class="required">*</span></label>
+                        <input type="date" id="date_of_birth" name="date_of_birth" required onchange="calculateAge()">
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" name="age" placeholder="Age" min="15" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="place_of_birth">Place of Birth <span class="required">*</span></label>
+                        <input type="text" id="place_of_birth" name="place_of_birth" required autocapitalize="words" placeholder="City, Province, Country">
+                    </div>
+                    <div class="form-group">
+                        <label for="civil_status">Civil Status <span class="required">*</span></label>
+                        <select id="civil_status" name="civil_status" required>
+                            <option value="">Select status...</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Widowed">Widowed</option>
+                            <option value="Separated">Separated</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Gender</label>
-                    <select id="gender" name="gender">
-                        <option value="">Select gender...</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Email Address <span class="required">*</span></label>
-                    <input type="email" id="email" name="email" required autocapitalize="off" placeholder="name@example.com">
-                </div>
-                <div class="form-group">
-                    <label>Phone Number <span class="required">*</span></label>
-                    <input type="tel" id="phone" name="phone" required autocapitalize="off" inputmode="numeric" maxlength="11" pattern="[0-9]{1,11}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)" title="Enter no more than 11 digits." placeholder="0917 000 0000">
-                </div>
-                <div class="form-group">
-                    <label>Date of Birth <span class="required">*</span></label>
-                    <input type="date" id="date_of_birth" name="date_of_birth" required onchange="calculateAge()">
-                </div>
-                <div class="form-group">
-                    <label>Age</label>
-                    <input type="number" id="age" name="age" placeholder="Age" min="15" max="100">
-                </div>
-                <div class="form-group">
-                    <label>Place of Birth</label>
-                    <input type="text" id="place_of_birth" name="place_of_birth" autocapitalize="words" placeholder="City, Province, Country">
-                </div>
-                <div class="form-group">
-                    <label>Civil Status</label>
-                    <select id="civil_status" name="civil_status">
-                        <option value="">Select status...</option>
-                        <option value="Single">Single</option>
-                        <option value="Married">Married</option>
-                        <option value="Widowed">Widowed</option>
-                        <option value="Separated">Separated</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Tax Identification Number (TIN)</label>
-                    <input type="text" id="tin" name="tin" autocapitalize="words" placeholder="e.g. 000-000-000-000">
-                </div>
-                <div class="form-group">
-                    <label for="sss_number">SSS Number</label>
-                    <input type="text" id="sss_number" name="sss_number" inputmode="numeric" maxlength="50" placeholder="Enter SSS number">
-                </div>
-                <div class="form-group">
-                    <label for="pag_ibig_number">Pag-IBIG Number</label>
-                    <input type="text" id="pag_ibig_number" name="pag_ibig_number" inputmode="numeric" maxlength="50" placeholder="Enter Pag-IBIG number">
-                </div>
-                <div class="form-group">
-                    <label for="nbi_number">NBI Number</label>
-                    <input type="text" id="nbi_number" name="nbi_number" maxlength="50" placeholder="Enter NBI number">
-                </div>
-                <div class="form-group full-width">
-                    <label>Home Address</label>
-                    <input type="text" id="address" name="address" autocapitalize="words" placeholder="House #, Street, Barangay, City, Province">
-                </div>
-                <div class="form-group">
-                    <label for="emergency_contact_name">Emergency Contact Name</label>
-                    <input type="text" id="emergency_contact_name" name="emergency_contact_name" autocapitalize="words" placeholder="Contact full name">
-                </div>
-                <div class="form-group">
-                    <label for="emergency_contact_phone">Emergency Contact Phone Number</label>
-                    <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" autocapitalize="off" inputmode="numeric" maxlength="11" pattern="[0-9]{0,11}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)" title="Enter no more than 11 digits." placeholder="0917 000 0000">
+
+                <div class="step-nav-actions">
+                    <button type="button" class="btn-nav btn-prev" onclick="goToStep(1)">
+                        <i class="fa-solid fa-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn-nav btn-next" onclick="goToStep(3)" disabled>
+                        Next: Government &amp; Contact <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="section-title"><i class="fa-regular fa-id-card"></i> ID Photo</div>
-            <div class="form-grid">
-                <div class="requirement-note full-width" role="status" aria-live="polite">
-                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                    <div><strong id="validIdRequirementLabel">Valid ID Requirement</strong><p id="validIdRequirement">Other applicants: Any Valid ID</p></div>
+            <!-- ================= STEP 3: GOVERNMENT & EMERGENCY CONTACT ================= -->
+            <div class="form-step-panel" id="step-panel-3" style="display:none;">
+                <div class="step-header">
+                    <h2><i class="fa-solid fa-id-card-clip"></i> Step 3: Government &amp; Contact</h2>
+                    <p>Enter your identification numbers and primary contact information.</p>
                 </div>
-                <div class="form-group full-width">
-                    <label for="id_photo">ID Photo <span class="required">*</span></label>
-                    <input class="upload-control" type="file" id="id_photo" name="id_photo" accept="image/jpeg,image/png,image/webp" required>
-                    <p class="field-hint">Upload a clear photo of your ID (JPG, PNG or WebP, up to 5 MB).</p>
-                    <p class="upload-name" id="uploadName" aria-live="polite"></p>
+
+                <div class="section-title">
+                    <i class="fa-solid fa-address-card"></i> Government Identification Numbers
                 </div>
-                <div class="form-group full-width">
-                    <label for="id_picture">2×2 Picture <span class="required">*</span></label>
-                    <input class="upload-control" type="file" id="id_picture" name="id_picture" accept="image/jpeg,image/png,image/webp" required>
-                    <p class="field-hint">Attach a recent, clear 2×2 portrait photo (JPG, PNG or WebP, up to 5 MB).</p>
-                    <p class="upload-name" id="pictureUploadName" aria-live="polite"></p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tin">Tax Identification Number (TIN) <span class="required">*</span></label>
+                        <input type="text" id="tin" name="tin" required autocapitalize="words" placeholder="e.g. 000-000-000-000">
+                    </div>
+                    <div class="form-group">
+                        <label for="sss_number">SSS Number <span class="required">*</span></label>
+                        <input type="text" id="sss_number" name="sss_number" required inputmode="numeric" maxlength="50" placeholder="Enter SSS number">
+                    </div>
+                    <div class="form-group">
+                        <label for="pag_ibig_number">Pag-IBIG Number <span class="required">*</span></label>
+                        <input type="text" id="pag_ibig_number" name="pag_ibig_number" required inputmode="numeric" maxlength="50" placeholder="Enter Pag-IBIG number">
+                    </div>
                 </div>
-                <div class="form-group full-width">
-                    <label for="resume">Resume <span class="required">*</span></label>
-                    <input class="upload-control" type="file" id="resume" name="resume" accept="application/pdf,.pdf" required>
-                    <p class="field-hint">Upload your resume as a PDF file (up to 5 MB).</p>
-                    <p class="upload-name" id="resumeUploadName" aria-live="polite"></p>
+
+                <div class="section-title">
+                    <i class="fa-solid fa-location-dot"></i> Address &amp; Emergency Contact
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="address">Home Address <span class="required">*</span></label>
+                        <input type="text" id="address" name="address" required autocapitalize="words" placeholder="House #, Street, Barangay, City, Province">
+                    </div>
+                    <div class="form-group">
+                        <label for="emergency_contact_name">Emergency Contact Name <span class="required">*</span></label>
+                        <input type="text" id="emergency_contact_name" name="emergency_contact_name" required autocapitalize="words" placeholder="Contact full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="emergency_contact_phone">Emergency Contact Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" required autocapitalize="off" inputmode="numeric" maxlength="11" pattern="[0-9]{0,11}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)" title="Enter no more than 11 digits." placeholder="0917 000 0000">
+                    </div>
+                </div>
+
+                <div class="step-nav-actions">
+                    <button type="button" class="btn-nav btn-prev" onclick="goToStep(2)">
+                        <i class="fa-solid fa-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn-nav btn-next" onclick="goToStep(4)" disabled>
+                        Next: Document Uploads <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="section-title"><i class="fa-solid fa-file-circle-check"></i> Supporting Document Pictures</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="sss_picture">SSS Document Picture</label>
-                    <input class="upload-control" type="file" id="sss_picture" name="sss_picture" accept="image/jpeg,image/png,image/webp">
-                    <p class="field-hint">JPG, PNG or WebP, up to 5 MB.</p>
-                    <p class="upload-name" id="sssUploadName" aria-live="polite"></p>
+            <!-- ================= STEP 4: DOCUMENT UPLOADS ================= -->
+            <div class="form-step-panel" id="step-panel-4" style="display:none;">
+                <div class="step-header">
+                    <h2><i class="fa-solid fa-cloud-arrow-up"></i> Step 4: Document Uploads</h2>
+                    <p>Attach clear photographs or scans of your identification and resume.</p>
                 </div>
-                <div class="form-group">
-                    <label for="pag_ibig_picture">Pag-IBIG Document Picture</label>
-                    <input class="upload-control" type="file" id="pag_ibig_picture" name="pag_ibig_picture" accept="image/jpeg,image/png,image/webp">
-                    <p class="field-hint">JPG, PNG or WebP, up to 5 MB.</p>
-                    <p class="upload-name" id="pagIbigUploadName" aria-live="polite"></p>
+
+                <div class="section-title"><i class="fa-regular fa-id-card"></i> Required Identification</div>
+                <div class="form-grid">
+                    <div class="requirement-note full-width" role="status" aria-live="polite">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <div><strong id="validIdRequirementLabel">Valid ID Requirement</strong><p id="validIdRequirement">Other applicants: Any Valid ID</p></div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="id_photo">ID Photo <span class="required">*</span></label>
+                        <input class="upload-control" type="file" id="id_photo" name="id_photo" accept="image/jpeg,image/png,image/webp" required>
+                        <p class="field-hint">Upload a clear photo of your ID (JPG, PNG or WebP, up to 20 MB).</p>
+                        <p class="upload-name" id="uploadName" aria-live="polite"></p>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="id_picture">2×2 Picture <span class="required">*</span></label>
+                        <input class="upload-control" type="file" id="id_picture" name="id_picture" accept="image/jpeg,image/png,image/webp" required>
+                        <p class="field-hint">Attach a recent, clear 2×2 portrait photo (JPG, PNG or WebP, up to 20 MB).</p>
+                        <p class="upload-name" id="pictureUploadName" aria-live="polite"></p>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="resume">Resume <span class="required">*</span></label>
+                        <input class="upload-control" type="file" id="resume" name="resume" accept="application/pdf,.pdf" required>
+                        <p class="field-hint">Upload your resume as a PDF file (up to 5 MB).</p>
+                        <p class="upload-name" id="resumeUploadName" aria-live="polite"></p>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="nbi_picture">NBI Document Picture</label>
-                    <input class="upload-control" type="file" id="nbi_picture" name="nbi_picture" accept="image/jpeg,image/png,image/webp">
-                    <p class="field-hint">JPG, PNG or WebP, up to 5 MB.</p>
-                    <p class="upload-name" id="nbiUploadName" aria-live="polite"></p>
+
+                <div class="section-title"><i class="fa-solid fa-file-circle-check"></i> Supporting Document Pictures (Optional)</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="sss_picture">SSS Document Picture</label>
+                        <input class="upload-control" type="file" id="sss_picture" name="sss_picture" accept="image/jpeg,image/png,image/webp">
+                        <p class="field-hint">JPG, PNG or WebP, up to 20 MB.</p>
+                        <p class="upload-name" id="sssUploadName" aria-live="polite"></p>
+                    </div>
+                    <div class="form-group">
+                        <label for="pag_ibig_picture">Pag-IBIG Document Picture</label>
+                        <input class="upload-control" type="file" id="pag_ibig_picture" name="pag_ibig_picture" accept="image/jpeg,image/png,image/webp">
+                        <p class="field-hint">JPG, PNG or WebP, up to 20 MB.</p>
+                        <p class="upload-name" id="pagIbigUploadName" aria-live="polite"></p>
+                    </div>
                 </div>
-                <div class="form-group full-width">
-                    <label for="psa_picture">PSA Picture</label>
-                    <input class="upload-control" type="file" id="psa_picture" name="psa_picture" accept="image/jpeg,image/png,image/webp">
-                    <p class="field-hint">JPG, PNG or WebP, up to 5 MB.</p>
-                    <p class="upload-name" id="psaUploadName" aria-live="polite"></p>
+
+                <div class="consent-group">
+                    <label class="consent-label" for="privacyConsent">
+                        <input type="checkbox" id="privacyConsent" name="privacy_consent" value="agree" required class="consent-checkbox">
+                        <span class="consent-text">
+                            <span class="consent-title">I have read and agree to the Data Privacy Policy and Terms &amp; Conditions.</span>
+                            <span class="consent-desc">By proceeding, you consent to the collection and processing of your information for checking.</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="step-nav-actions">
+                    <button type="button" class="btn-nav btn-prev" onclick="goToStep(3)">
+                        <i class="fa-solid fa-arrow-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn-nav btn-next" onclick="goToStep(5)" disabled>
+                        Next: Review &amp; Submit <i class="fa-solid fa-arrow-right"></i>
+                    </button>
                 </div>
             </div>
 
-            <button type="submit" class="btn-submit" id="submitBtn">
-                <i class="fa-solid fa-paper-plane"></i> Submit Application to Recruitment Team
-            </button>
+            <!-- ================= STEP 5: REVIEW & SUBMIT ================= -->
+            <div class="form-step-panel" id="step-panel-5" style="display:none;">
+                <div class="step-header">
+                    <h2><i class="fa-solid fa-clipboard-check"></i> Step 5: Review &amp; Submit</h2>
+                    <p>Please double-check all information and attached documents before submitting.</p>
+                </div>
+
+                <!-- Review Position -->
+                <div class="review-card">
+                    <div class="review-card-header">
+                        <div class="review-card-title"><i class="fa-solid fa-briefcase"></i> Position Applied</div>
+                        <button type="button" class="btn-edit-step" onclick="goToStep(1)"><i class="fa-solid fa-pen"></i> Edit</button>
+                    </div>
+                    <div class="review-grid">
+                        <div class="review-item"><span>Position Applied:</span><strong id="rev-position">-</strong></div>
+                    </div>
+                </div>
+
+                <!-- Review Personal Information -->
+                <div class="review-card">
+                    <div class="review-card-header">
+                        <div class="review-card-title"><i class="fa-solid fa-user"></i> Information</div>
+                        <button type="button" class="btn-edit-step" onclick="goToStep(2)"><i class="fa-solid fa-pen"></i> Edit</button>
+                    </div>
+                    <div class="review-grid">
+                        <div class="review-item"><span>Full Name:</span><strong id="rev-fullname">-</strong></div>
+                        <div class="review-item"><span>Email Address:</span><strong id="rev-email">-</strong></div>
+                        <div class="review-item"><span>Phone Number:</span><strong id="rev-phone">-</strong></div>
+                        <div class="review-item"><span>Date of Birth:</span><strong id="rev-dob">-</strong></div>
+                        <div class="review-item"><span>Age:</span><strong id="rev-age">-</strong></div>
+                        <div class="review-item"><span>Gender:</span><strong id="rev-gender">-</strong></div>
+                        <div class="review-item"><span>Civil Status:</span><strong id="rev-civilstatus">-</strong></div>
+                        <div class="review-item"><span>Place of Birth:</span><strong id="rev-birthplace">-</strong></div>
+                    </div>
+                </div>
+
+                <!-- Review Section 2 -->
+                <div class="review-card">
+                    <div class="review-card-header">
+                        <div class="review-card-title"><i class="fa-solid fa-address-card"></i> Government &amp; Emergency Contact</div>
+                        <button type="button" class="btn-edit-step" onclick="goToStep(3)"><i class="fa-solid fa-pen"></i> Edit</button>
+                    </div>
+                    <div class="review-grid">
+                        <div class="review-item"><span>TIN:</span><strong id="rev-tin">-</strong></div>
+                        <div class="review-item"><span>SSS Number:</span><strong id="rev-sss">-</strong></div>
+                        <div class="review-item"><span>Pag-IBIG Number:</span><strong id="rev-pagibig">-</strong></div>
+                        <div class="review-item"><span>Home Address:</span><strong id="rev-address">-</strong></div>
+                        <div class="review-item"><span>Emergency Contact:</span><strong id="rev-emergency">-</strong></div>
+                    </div>
+                </div>
+
+                <!-- Review Section 3 -->
+                <div class="review-card">
+                    <div class="review-card-header">
+                        <div class="review-card-title"><i class="fa-solid fa-folder-open"></i> Uploaded Documents</div>
+                        <button type="button" class="btn-edit-step" onclick="goToStep(4)"><i class="fa-solid fa-pen"></i> Edit</button>
+                    </div>
+                    <div class="review-files-grid">
+                        <div class="review-file-badge" id="rev-file-id">
+                            <i class="fa-solid fa-id-card"></i>
+                            <div><span>ID Photo:</span> <strong id="rev-filename-id">Not chosen</strong></div>
+                        </div>
+                        <div class="review-file-badge" id="rev-file-picture">
+                            <i class="fa-solid fa-user-tie"></i>
+                            <div><span>2×2 Picture:</span> <strong id="rev-filename-picture">Not chosen</strong></div>
+                        </div>
+                        <div class="review-file-badge" id="rev-file-resume">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <div><span>Resume:</span> <strong id="rev-filename-resume">Not chosen</strong></div>
+                        </div>
+                        <div class="review-file-badge" id="rev-file-sss">
+                            <i class="fa-solid fa-file-image"></i>
+                            <div><span>SSS Picture:</span> <strong id="rev-filename-sss">Optional</strong></div>
+                        </div>
+                        <div class="review-file-badge" id="rev-file-pagibig">
+                            <i class="fa-solid fa-file-image"></i>
+                            <div><span>Pag-IBIG Picture:</span> <strong id="rev-filename-pagibig">Optional</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-nav-actions">
+                    <button type="button" class="btn-nav btn-prev" onclick="goToStep(4)">
+                        <i class="fa-solid fa-arrow-left"></i> Previous
+                    </button>
+                    <button type="submit" class="btn-submit" id="submitBtn" data-action="submit-to-team" title="Submit to Team" aria-label="Submit to Team">
+                        <i class="fa-solid fa-paper-plane"></i> Submit to Team
+                    </button>
+                </div>
+            </div>
 
         </form>
 
@@ -478,17 +981,46 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0
 <script src="config.js"></script>
 <script src="auth.js"></script>
 <script>
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+
 const positionField = document.getElementById('position');
 const validIdRequirement = document.getElementById('validIdRequirement');
 const validIdRequirementLabel = document.getElementById('validIdRequirementLabel');
+const positionQualificationTitle = document.getElementById('positionQualificationTitle');
+const positionQualificationList = document.getElementById('positionQualificationList');
+const POSITION_QUALIFICATIONS = {
+    Driver: [
+        'At least 25 years old.',
+        'Must hold a valid Professional Driver’s License with Code B1.',
+        'Safe driving record and working knowledge of traffic rules.',
+        'Able to perform vehicle safety checks and basic vehicle care.'
+    ],
+    Staff: [
+        'At least 20 years old.',
+        'High school graduate or equivalent.',
+        'Good communication and teamwork skills.',
+        'Willing to work flexible shifts and assist with daily operations.'
+    ],
+    Cashier: [
+        'At least 20 years old.',
+        'High school graduate or equivalent.',
+        'Basic math skills and accuracy when handling cash and transactions.',
+        'Customer service skills; point-of-sale experience is an advantage.'
+    ],
+    'Team Leader': [
+        'At least 20 years old.',
+        'Experience guiding or supervising a team; related operations experience is an advantage.',
+        'Strong communication, organization, and problem-solving skills.',
+        'Able to coordinate shifts, support team members, and meet service goals.'
+    ]
+};
 const uploadFields = [
     ['id_photo', 'uploadName'],
     ['id_picture', 'pictureUploadName'],
     ['resume', 'resumeUploadName'],
     ['sss_picture', 'sssUploadName'],
-    ['pag_ibig_picture', 'pagIbigUploadName'],
-    ['nbi_picture', 'nbiUploadName'],
-    ['psa_picture', 'psaUploadName']
+    ['pag_ibig_picture', 'pagIbigUploadName']
 ];
 
 function updateValidIdRequirement() {
@@ -501,10 +1033,44 @@ function updateValidIdRequirement() {
         : 'Other applicants: Any Valid ID';
 }
 
-positionField.addEventListener('change', updateValidIdRequirement);
+function updatePositionQualifications() {
+    const position = positionField.value;
+    const qualifications = POSITION_QUALIFICATIONS[position] || [];
+    positionQualificationTitle.textContent = position
+        ? `${position} qualifications`
+        : 'Position qualifications';
+    positionQualificationList.replaceChildren();
+
+    const items = qualifications.length
+        ? qualifications
+        : [position
+            ? 'Position qualifications will be reviewed by HR.'
+            : 'Choose a position from the Job Posting Website to view its qualifications.'];
+    items.forEach((qualification) => {
+        const item = document.createElement('li');
+        item.textContent = qualification;
+        positionQualificationList.appendChild(item);
+    });
+}
+
+function initializeJobPostingSelection() {
+    const params = new URLSearchParams(window.location.search);
+    const requestedPosition = (params.get('position') || '').trim();
+    const jobPostingId = (params.get('jobPostingId') || '').trim();
+    if (!requestedPosition || requestedPosition.length > 160 || !/^[A-Za-z0-9_-]{1,64}$/.test(jobPostingId)) return;
+
+    positionField.value = requestedPosition;
+    document.getElementById('job_posting_id').value = jobPostingId;
+}
+
+initializeJobPostingSelection();
 updateValidIdRequirement();
+updatePositionQualifications();
+
 uploadFields.forEach(([inputId, nameId]) => {
-    document.getElementById(inputId).addEventListener('change', (event) => {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.addEventListener('change', (event) => {
         document.getElementById(nameId).textContent = event.target.files[0] ? event.target.files[0].name : '';
     });
 });
@@ -521,13 +1087,6 @@ document.querySelectorAll('#applicantForm input[type="text"], #applicantForm tex
     });
 });
 
-document.getElementById('applicantForm').addEventListener('reset', () => {
-    setTimeout(() => {
-        updateValidIdRequirement();
-        uploadFields.forEach(([, nameId]) => { document.getElementById(nameId).textContent = ''; });
-    }, 0);
-});
-
 const AGE_REQUIREMENTS = {
     Staff: 20,
     Cashier: 20,
@@ -541,10 +1100,8 @@ function getMinimumAgeForPosition(position) {
 
 function calculateAgeFromDob(dateString) {
     if (!dateString) return null;
-
     const birthDate = new Date(`${dateString}T00:00:00`);
     const today = new Date();
-
     if (Number.isNaN(birthDate.getTime())) return null;
 
     let age = today.getFullYear() - birthDate.getFullYear();
@@ -567,14 +1124,12 @@ function calculateAge() {
 function validatePositionAgeRequirement() {
     const position = positionField.value.trim();
     const requiredAge = getMinimumAgeForPosition(position);
-    if (requiredAge === null) {
-        return true;
-    }
+    if (requiredAge === null) return true;
 
     const dob = document.getElementById('date_of_birth').value;
     const age = calculateAgeFromDob(dob);
+    const alertBox = document.getElementById('alertBox');
     if (!dob || age === null) {
-        const alertBox = document.getElementById('alertBox');
         alertBox.innerText = `Applicants for ${position} must provide a valid date of birth.`;
         alertBox.classList.add('alert-danger');
         alertBox.style.display = 'block';
@@ -582,7 +1137,6 @@ function validatePositionAgeRequirement() {
     }
 
     if (age < requiredAge) {
-        const alertBox = document.getElementById('alertBox');
         alertBox.innerText = `Applicants for ${position} must be at least ${requiredAge} years old.`;
         alertBox.classList.add('alert-danger');
         alertBox.style.display = 'block';
@@ -592,23 +1146,203 @@ function validatePositionAgeRequirement() {
     return true;
 }
 
-function validateRequiredApplicantFields(form) {
-    for (const field of form.querySelectorAll('[required]')) {
-        const hasValue = field.type === 'file'
-            ? field.files.length > 0
-            : field.value.trim() !== '';
-        if (!hasValue) {
-            field.setCustomValidity('Complete this required field before submitting.');
+function getFieldValidationMessage(field) {
+    field.setCustomValidity('');
+    const file = field.type === 'file' ? field.files[0] : null;
+    const hasValue = field.type === 'file'
+        ? Boolean(file)
+        : (field.type === 'checkbox' ? field.checked : field.value.trim() !== '');
+
+    if (field.required && !hasValue) {
+        return field.type === 'checkbox'
+            ? 'Please agree to the Data Privacy Policy before continuing.'
+            : 'Complete this required field before proceeding to the next step.';
+    }
+
+    if (file) {
+        const allowedTypes = field.accept.split(',').map(type => type.trim().toLowerCase()).filter(Boolean);
+        const fileName = file.name.toLowerCase();
+        const accepted = allowedTypes.length === 0 || allowedTypes.some(type =>
+            type.startsWith('.')
+                ? fileName.endsWith(type)
+                : type.endsWith('/*')
+                    ? file.type.toLowerCase().startsWith(type.slice(0, -1))
+                    : file.type.toLowerCase() === type
+        );
+        const maxFileSizeMb = field.id === 'resume' ? 5 : 20;
+        if (file.size > maxFileSizeMb * 1024 * 1024) {
+            return field.id === 'resume'
+                ? 'The resume must be no larger than 5 MB.'
+                : 'Each image must be no larger than 20 MB.';
+        }
+        if (!accepted) return 'Choose a file type allowed for this upload.';
+    }
+
+    return field.checkValidity() ? '' : field.validationMessage || 'Complete this field before continuing.';
+}
+
+function updateNextButtonStates() {
+    document.querySelectorAll('.form-step-panel').forEach(panel => {
+        const nextButton = panel.querySelector('.btn-next');
+        if (!nextButton) return;
+
+        const requiredFields = Array.from(panel.querySelectorAll('[required]'));
+        const allRequiredFieldsComplete = requiredFields.every(field => !getFieldValidationMessage(field));
+        const jobPostingSelected = panel.id !== 'step-panel-1'
+            || Boolean(positionField.value.trim() && document.getElementById('job_posting_id').value.trim());
+        nextButton.disabled = !allRequiredFieldsComplete || !jobPostingSelected;
+    });
+}
+
+const applicantForm = document.getElementById('applicantForm');
+applicantForm.addEventListener('input', updateNextButtonStates);
+applicantForm.addEventListener('change', updateNextButtonStates);
+updateNextButtonStates();
+
+function validateStepFields(stepNumber) {
+    const panel = document.getElementById(`step-panel-${stepNumber}`);
+    if (!panel) return true;
+
+    const alertBox = document.getElementById('alertBox');
+    alertBox.style.display = 'none';
+
+    if (stepNumber === 1 && (!positionField.value.trim() || !document.getElementById('job_posting_id').value)) {
+        alertBox.innerText = 'Choose a position from the Job Posting Website before continuing.';
+        alertBox.className = 'alert-box alert-danger';
+        alertBox.style.display = 'block';
+        return false;
+    }
+
+    for (const field of panel.querySelectorAll('input, select, textarea')) {
+        const validationMessage = getFieldValidationMessage(field);
+        if (validationMessage) {
+            field.setCustomValidity(validationMessage);
             field.reportValidity();
-            const clearValidationMessage = () => field.setCustomValidity('');
-            field.addEventListener('input', clearValidationMessage, { once: true });
-            field.addEventListener('change', clearValidationMessage, { once: true });
             return false;
         }
-        field.setCustomValidity('');
     }
-    return form.reportValidity();
+
+    if (stepNumber === 2 && !validatePositionAgeRequirement()) {
+        return false;
+    }
+
+    return true;
 }
+
+function populateReviewSummary() {
+    const val = (id) => (document.getElementById(id)?.value || '').trim() || '-';
+
+    document.getElementById('rev-position').textContent = val('position');
+    const firstName = val('first_name');
+    const middleName = val('middle_name');
+    const surname = val('surname');
+    const fullName = [firstName, middleName === '-' ? '' : middleName, surname].filter(Boolean).join(' ') || '-';
+    document.getElementById('rev-fullname').textContent = fullName;
+    document.getElementById('rev-email').textContent = val('email');
+    document.getElementById('rev-phone').textContent = val('phone');
+    document.getElementById('rev-dob').textContent = val('date_of_birth');
+    document.getElementById('rev-age').textContent = val('age');
+    document.getElementById('rev-gender').textContent = val('gender');
+    document.getElementById('rev-civilstatus').textContent = val('civil_status');
+    document.getElementById('rev-birthplace').textContent = val('place_of_birth');
+
+    document.getElementById('rev-tin').textContent = val('tin');
+    document.getElementById('rev-sss').textContent = val('sss_number');
+    document.getElementById('rev-pagibig').textContent = val('pag_ibig_number');
+    document.getElementById('rev-address').textContent = val('address');
+
+    const emName = val('emergency_contact_name');
+    const emPhone = val('emergency_contact_phone');
+    const emFormatted = [emName === '-' ? '' : emName, emPhone === '-' ? '' : emPhone].filter(Boolean).join(' - ') || '-';
+    document.getElementById('rev-emergency').textContent = emFormatted;
+
+    const setFileBadge = (inputId, nameId, badgeId) => {
+        const file = document.getElementById(inputId)?.files?.[0];
+        const nameEl = document.getElementById(nameId);
+        const badgeEl = document.getElementById(badgeId);
+        if (file) {
+            nameEl.textContent = file.name;
+            badgeEl?.classList.remove('missing');
+        } else {
+            nameEl.textContent = 'None attached';
+            badgeEl?.classList.add('missing');
+        }
+    };
+    setFileBadge('id_photo', 'rev-filename-id', 'rev-file-id');
+    setFileBadge('id_picture', 'rev-filename-picture', 'rev-file-picture');
+    setFileBadge('resume', 'rev-filename-resume', 'rev-file-resume');
+    setFileBadge('sss_picture', 'rev-filename-sss', 'rev-file-sss');
+    setFileBadge('pag_ibig_picture', 'rev-filename-pagibig', 'rev-file-pagibig');
+}
+
+function updateWizardUI(targetStep) {
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+        const panel = document.getElementById(`step-panel-${i}`);
+        const indicator = document.getElementById(`wizard-step-${i}`);
+        if (panel) {
+            panel.style.display = i === targetStep ? 'block' : 'none';
+        }
+        if (indicator) {
+            indicator.classList.remove('active', 'completed');
+            if (i < targetStep) indicator.classList.add('completed');
+            else if (i === targetStep) indicator.classList.add('active');
+        }
+    }
+
+    const progressPercent = ((targetStep - 1) / (TOTAL_STEPS - 1)) * 100;
+    const progressFill = document.getElementById('stepWizardProgress');
+    if (progressFill) {
+        progressFill.style.width = `${progressPercent}%`;
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToStep(targetStep) {
+    if (targetStep > currentStep) {
+        for (let s = currentStep; s < targetStep; s++) {
+            if (!validateStepFields(s)) return;
+        }
+    }
+
+    currentStep = targetStep;
+    if (targetStep === 5) {
+        populateReviewSummary();
+    }
+    updateWizardUI(currentStep);
+}
+
+function validateAllFields(form) {
+    for (let s = 1; s <= TOTAL_STEPS; s++) {
+        if (!validateStepFields(s)) {
+            goToStep(s);
+            return false;
+        }
+    }
+    return true;
+}
+
+let submitToTeamClicked = false;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+            submitToTeamClicked = true;
+        });
+    }
+
+    const form = document.getElementById('applicantForm');
+    if (form) {
+        // Prevent accidental submission via Enter key; applicants must explicitly click Submit to Team
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                return false;
+            }
+        });
+    }
+});
 
 async function submitApplication(e) {
     e.preventDefault();
@@ -616,17 +1350,34 @@ async function submitApplication(e) {
     const btn = document.getElementById('submitBtn');
     const alertBox = document.getElementById('alertBox');
 
-    if (btn.disabled) {
+    // Applicants must not enter the system unless they click the Submit to Team button
+    if (!submitToTeamClicked || currentStep !== 5) {
+        submitToTeamClicked = false;
         return;
     }
+
+    if (btn.disabled) return;
     
     alertBox.style.display = 'none';
     alertBox.className = 'alert-box';
 
-    if (!validateRequiredApplicantFields(form)) {
+    if (!validateAllFields(form)) {
+        submitToTeamClicked = false;
+        return;
+    }
+
+    const consent = document.getElementById('privacyConsent');
+    if (!consent || !consent.checked) {
+        submitToTeamClicked = false;
+        if (consent) {
+            consent.setCustomValidity('Please check this box to agree before submitting your application.');
+            consent.reportValidity();
+            consent.focus();
+        }
         return;
     }
     if (!validatePositionAgeRequirement()) {
+        submitToTeamClicked = false;
         return;
     }
 
@@ -638,9 +1389,11 @@ async function submitApplication(e) {
     const emergencyPhone = document.getElementById('emergency_contact_phone').value.trim();
     formData.set('emergency_contact', [emergencyName, emergencyPhone].filter(Boolean).join(' - '));
     formData.set('department', 'General');
+    formData.set('submit_action', 'submit_to_team');
+    formData.set('submission_source', 'recruitment_portal');
 
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting to Team...';
 
     try {
         const baseUrl = (typeof API_BASE !== 'undefined' && API_BASE) 
@@ -678,22 +1431,35 @@ async function submitApplication(e) {
         }
         if (!res.ok) throw new Error(data.error || 'Submission failed. PostgreSQL did not save the application.');
         document.getElementById('applicantForm').style.display = 'none';
+        document.getElementById('stepWizard').style.display = 'none';
         document.getElementById('successCard').style.display = 'block';
     } catch (err) {
         alertBox.innerText = err.message;
         alertBox.classList.add('alert-danger');
         alertBox.style.display = 'block';
     } finally {
+        submitToTeamClicked = false;
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Application to Recruitment Team';
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit to Team';
     }
 }
 
 function resetForm() {
     document.getElementById('applicantForm').reset();
     document.getElementById('applicantForm').style.display = 'block';
+    document.getElementById('stepWizard').style.display = 'flex';
     document.getElementById('successCard').style.display = 'none';
     document.getElementById('alertBox').style.display = 'none';
+    uploadFields.forEach(([, nameId]) => {
+        const el = document.getElementById(nameId);
+        if (el) el.textContent = '';
+    });
+    currentStep = 1;
+    updateWizardUI(1);
+    initializeJobPostingSelection();
+    updateValidIdRequirement();
+    updatePositionQualifications();
+    updateNextButtonStates();
 }
 </script>
 

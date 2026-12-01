@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login - HRMS </title>
 
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- FontAwesome for Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -17,443 +17,560 @@
     font-family:'Poppins',sans-serif;
 }
 
-/* ==========================
-   THEME VARIABLES
-========================== */
 :root{
     --primary:#2F80ED;
+    --primary-hover:#2563EB;
     --secondary:#56CCF2;
     --accent:#27AE60;
-    --background:#F8FAFC;
+    --background:#F4F8FC;
     --card:#FFFFFF;
     --text:#1F2937;
-    --text-secondary:#6B7280;
-    --border:#EEF2F7;
+    --text-title:#1E293B;
+    --text-secondary:#64748B;
+    --text-placeholder:#94A3B8;
+    --border:#E2E8F0;
+    --input-bg:#F8FAFC;
     --danger:#EF4444;
+}
+
+html[data-theme="dark"]{
+    --primary:#3B82F6;
+    --primary-hover:#2563EB;
+    --secondary:#60A5FA;
+    --accent:#10B981;
+    --background:#0F172A;
+    --card:#1E293B;
+    --text:#F1F5F9;
+    --text-title:#F8FAFC;
+    --text-secondary:#94A3B8;
+    --text-placeholder:#64748B;
+    --border:#334155;
+    --input-bg:#0F172A;
 }
 
 body{
     background:
-    radial-gradient(circle at top right,#56CCF215,transparent 40%),
-    radial-gradient(circle at bottom left,#2F80ED10,transparent 35%),
-    #F8FAFC;
+        radial-gradient(circle at 15% 20%, rgba(86, 204, 242, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(47, 128, 237, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6), transparent 70%),
+        var(--background);
     min-height:100vh;
     display:flex;
     justify-content:center;
     align-items:center;
-    padding:20px;
+    padding:30px 20px;
+    position:relative;
+    overflow-x:hidden;
+}
+
+/* Theme Toggle Button (Top Right) */
+.theme-toggle-btn{
+    position:fixed;
+    top:28px;
+    right:28px;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:var(--card);
+    border:1px solid var(--border);
+    box-shadow:0 4px 14px rgba(15, 23, 42, 0.06);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--text);
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+    z-index:50;
+}
+.theme-toggle-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(15, 23, 42, 0.12);
+}
+.theme-toggle-btn i{
+    font-size:16px;
+    color:var(--text);
+    transition:transform .3s ease;
 }
 
 .login-container{
     width:100%;
-    max-width:450px;
+    max-width:440px;
+    animation:fadeIn .5s ease both;
 }
 
 .login-card{
     background:var(--card);
-    border-radius:24px;
-    padding:40px;
-    border:1px solid var(--border);
+    border-radius:28px;
+    padding:44px 38px 36px;
+    border:1px solid rgba(226, 232, 240, 0.7);
     box-shadow:
-        0 8px 30px rgba(47,128,237,.08),
-        0 2px 8px rgba(0,0,0,.05);
-}
-
-.logo-container{
-    display:flex;
-    justify-content:center;
-    margin-bottom:1px;
-}
-
-.logo-img{
-    width:auto;
-    max-width:150px;
-    height:100px;
-    object-fit:contain;
-}
-
-h1{
+        0 20px 45px -10px rgba(47, 128, 237, 0.12),
+        0 10px 25px -5px rgba(15, 23, 42, 0.05);
     text-align:center;
-    color:var(--text);
-    margin-bottom:8px;
-    font-size: 24px;
-}
-
-.subtitle{
-    text-align:center;
-    color:var(--text-secondary);
-    margin-bottom:30px;
-    font-size:14px;
-}
-
-.form-group{
-    margin-bottom:20px;
-    position: relative;
-}
-
-label{
-    display:block;
-    margin-bottom:8px;
-    color:var(--text);
-    font-weight:600;
-    font-size:14px;
-}
-
-input{
-    width:100%;
-    padding:15px 18px;
-    border:1px solid var(--border);
-    border-radius:14px;
-    background:#FFFFFF;
-    color:var(--text);
-    font-size:15px;
-    transition:.25s;
-}
-
-input:focus{
-    border-color:var(--primary);
-    box-shadow:0 0 0 4px rgba(47,128,237,.12);
-}
-
-/* Input Wrapper with Icon */
-.input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.input-wrapper .input-icon {
-    position: absolute;
-    left: 16px;
-    color: #9CA3AF;
-    font-size: 16px;
-    pointer-events: none;
-}
-
-.input-wrapper input {
-    padding-left: 44px;
-}
-
-/* Password Toggle Icon */
-.password-toggle {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #9CA3AF;
-    cursor: pointer;
-}
-
-.options{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:25px;
-    font-size:14px;
-}
-
-.options a{
-    color:var(--primary);
-    text-decoration:none;
-    font-weight:600;
-}
-
-button{
-    width:100%;
-    padding:15px;
-    border:none;
-    border-radius:14px;
-    background:linear-gradient(135deg,#2F80ED,#56CCF2);
-    color:white;
-    font-size:16px;
-    font-weight:600;
-    cursor:pointer;
-    transition:.3s;
-}
-
-button:hover{
-    transform:translateY(-2px);
-    box-shadow:0 10px 25px rgba(47,128,237,.30);
-}
-
-@media (max-width: 560px) {
-    body {
-        padding: 14px;
-    }
-    .login-card {
-        padding: 24px 18px;
-        border-radius: 18px;
-    }
-    h1 {
-        font-size: 22px;
-    }
-    .subtitle {
-        margin-bottom: 20px;
-    }
-    .form-group {
-        margin-bottom: 16px;
-    }
-    .options {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-        margin-bottom: 18px;
-    }
-    button {
-        min-height: 48px;
-        font-size: 15px;
-    }
-    .divider {
-        margin: 18px 0;
-    }
-    .input-wrapper input {
-        font-size: 16px;
-    }
-}
-
-button:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.divider{
-    text-align:center;
-    margin:25px 0;
-    color:#9CA3AF;
     position:relative;
-    font-size: 13px;
 }
 
-.divider::before,
-.divider::after{
-    content:"";
-    position:absolute;
-    top:50%;
-    width:40%;
-    height:1px;
-    background:var(--border);
+html[data-theme="dark"] .login-card{
+    border-color:var(--border);
+    box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
-.divider::before{ left:0; }
-.divider::after{ right:0; }
-
-.signup{
-    margin-top:25px;
-    text-align:center;
-    color:var(--text-secondary);
-    font-size: 14px;
+/* Top Branding Header */
+.brand-top{
+    margin-bottom:18px;
 }
-
-.signup a{
+.brand-title{
+    font-size:24px;
+    font-weight:700;
     color:var(--primary);
+    letter-spacing:-0.3px;
+    margin-bottom:3px;
+}
+.brand-subtitle{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.8px;
+    color:#64748B;
+    text-transform:uppercase;
+}
+
+/* Logo Circular Frame (Clean, without black background) */
+.logo-wrapper{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:72px;
+    height:72px;
+    margin:6px auto 18px;
+    border-radius:50%;
+    background:#FFFFFF;
+    box-shadow:
+        0 4px 16px rgba(47, 128, 237, 0.16),
+        0 1px 3px rgba(0, 0, 0, 0.06);
+    border:2.5px solid #E2E8F0;
+    overflow:hidden;
+    transition:transform .25s ease;
+}
+.logo-wrapper:hover{
+    transform:scale(1.05);
+}
+.logo-wrapper img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:50%;
+    display:block;
+}
+
+/* Welcome Headings */
+.welcome-title{
+    font-size:20px;
+    font-weight:700;
+    color:var(--text-title);
+    margin-bottom:4px;
+    letter-spacing:-0.2px;
+}
+.welcome-subtitle{
+    font-size:12.5px;
+    color:var(--text-secondary);
+    margin-bottom:26px;
+    font-weight:400;
+}
+
+/* Form Groups & Labels */
+.form-group{
+    margin-bottom:18px;
+    text-align:left;
+}
+.field-label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:12.5px;
     font-weight:600;
+    color:var(--text);
+    margin-bottom:8px;
+}
+.field-label i{
+    color:var(--primary);
+    font-size:13px;
+}
+
+/* Input Fields */
+.input-wrapper{
+    position:relative;
+    display:flex;
+    align-items:center;
+}
+.input-field{
+    width:100%;
+    height:46px;
+    padding:0 16px;
+    font-size:13.5px;
+    font-family:inherit;
+    color:var(--text);
+    background:var(--input-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    outline:none;
+    transition:all .2s ease;
+}
+.input-field::placeholder{
+    color:var(--text-placeholder);
+    font-weight:400;
+}
+.input-field:focus{
+    border-color:var(--primary);
+    background:#FFFFFF;
+    box-shadow:0 0 0 3.5px rgba(47, 128, 237, 0.15);
+}
+html[data-theme="dark"] .input-field:focus{
+    background:#1E293B;
+}
+
+/* Password Toggle Icon inside input */
+.password-toggle{
+    position:absolute;
+    right:14px;
+    color:#94A3B8;
+    font-size:14px;
+    cursor:pointer;
+    padding:6px;
+    transition:color .2s ease;
+}
+.password-toggle:hover{
+    color:var(--primary);
+}
+
+/* Login Submit Button */
+.btn-login{
+    width:100%;
+    height:48px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+    color:#FFFFFF;
+    font-size:15px;
+    font-weight:600;
+    font-family:inherit;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    box-shadow:0 8px 20px -4px rgba(37, 99, 235, 0.45);
+    transition:all .2s ease;
+}
+.btn-login:hover{
+    background:linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%);
+    box-shadow:0 12px 24px -4px rgba(37, 99, 235, 0.55);
+    transform:translateY(-1px);
+}
+.btn-login:active{
+    transform:translateY(0);
+}
+.btn-login:disabled{
+    opacity:0.75;
+    cursor:not-allowed;
+    transform:none;
+}
+.btn-login i{
+    font-size:15px;
+}
+
+/* Security Footer Badge */
+.security-badge{
+    margin-top:24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    font-size:11.5px;
+    color:#94A3B8;
+    font-weight:500;
+    text-align:center;
+}
+.security-badge i{
+    color:#10B981;
+    font-size:13px;
+}
+
+/* Error Message */
+.error-msg{
+    background:#FEF2F2;
+    color:var(--danger);
+    padding:10px 14px;
+    border-radius:8px;
+    font-size:13px;
+    margin-bottom:16px;
+    display:none;
+    text-align:center;
+    border:1px solid #FECACA;
+}
+html[data-theme="dark"] .error-msg{
+    background:#451A1A;
+    border-color:#7F1D1D;
+    color:#FCA5A5;
+}
+.error-msg.shake{
+    animation:shake 0.4s ease;
+}
+
+/* Forgot Link */
+.forgot-wrapper{
+    text-align:right;
+    margin-top:14px;
+    font-size:12.5px;
+}
+.forgot-wrapper a{
+    color:var(--primary);
     text-decoration:none;
+    font-weight:600;
+}
+.forgot-wrapper a:hover{
+    text-decoration:underline;
 }
 
-.error-msg {
-    background: #FEF2F2;
-    color: var(--danger);
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-bottom: 15px;
-    display: none;
-    text-align: center;
-    border: 1px solid #FECACA;
+/* Panel Styles (OTP / Recovery) */
+.sub-panel{
+    display:none;
+    text-align:left;
+    animation:fadeIn .3s ease both;
 }
-
-.error-msg.shake {
-    animation: shake 0.4s ease;
+.sub-panel h2{
+    font-size:18px;
+    font-weight:700;
+    color:var(--text-title);
+    margin-bottom:6px;
+    text-align:center;
+}
+.sub-panel .panel-sub{
+    font-size:13px;
+    color:var(--text-secondary);
+    text-align:center;
+    margin-bottom:20px;
+    line-height:1.45;
+}
+.btn-secondary-action{
+    width:100%;
+    height:42px;
+    border-radius:10px;
+    background:#64748B;
+    color:#FFF;
+    font-weight:600;
+    font-size:13px;
+    border:none;
+    cursor:pointer;
+    margin-top:8px;
+    transition:background .2s ease;
+}
+.btn-secondary-action:hover{
+    background:#475569;
+}
+.back-link-wrapper{
+    text-align:center;
+    margin-top:16px;
+    font-size:13px;
+}
+.back-link-wrapper a{
+    color:var(--primary);
+    text-decoration:none;
+    font-weight:600;
 }
 
 @keyframes fadeIn{
-    from{ opacity:0; transform:translateY(30px); }
+    from{ opacity:0; transform:translateY(16px); }
     to{ opacity:1; transform:translateY(0); }
 }
 
+@keyframes shake{
+    0%{ transform:translateX(0); }
+    25%{ transform:translateX(-8px); }
+    50%{ transform:translateX(8px); }
+    75%{ transform:translateX(-8px); }
+    100%{ transform:translateX(0); }
+}
+
 @media(max-width:480px){
-    body{ padding: 12px; }
-    .login-card{ padding:25px 18px; border-radius:18px; }
-    .logo-img{ height: 80px; }
-    input { font-size: 16px !important; }
+    body{ padding:16px 12px; }
+    .login-card{ padding:32px 22px 26px; border-radius:22px; }
+    .theme-toggle-btn{ top:16px; right:16px; width:36px; height:36px; }
 }
-
-* { font-family: 'DM Sans', sans-serif; }
-
-:root {
-    --primary: #087E78;
-    --secondary: #D87350;
-    --accent: #378866;
-    --background: #F3F7F5;
-    --text: #1D302E;
-    --text-secondary: #637572;
-    --border: #DCE7E3;
-}
-
-body {
-    background-color: var(--background);
-    background-image: linear-gradient(rgba(8,126,120,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(8,126,120,.035) 1px, transparent 1px);
-    background-size: 32px 32px;
-}
-
-.login-container { max-width: 460px; animation: fadeIn .45s ease both; }
-
-.login-card {
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--primary);
-    border-radius: 8px;
-    box-shadow: 0 18px 46px rgba(29,48,46,.09), 0 2px 8px rgba(29,48,46,.04);
-}
-
-.logo-container { margin-bottom: 8px; }
-.logo-img { max-width: 132px; height: 88px; }
-h1 { font-family: 'Manrope', sans-serif; font-weight: 800; }
-.subtitle { line-height: 1.55; }
-
-input {
-    min-height: 50px;
-    border-color: #C9D6D2;
-    border-radius: 5px;
-    background: #FBFCFC;
-    font-family: inherit;
-}
-
-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,126,120,.12); }
-
-button {
-    min-height: 48px;
-    border-radius: 5px;
-    background: var(--primary);
-    font-family: inherit;
-    transition: background-color .18s ease, box-shadow .18s ease;
-}
-
-button:hover {
-    background: #075E59;
-    transform: none;
-    box-shadow: 0 5px 14px rgba(8,126,120,.2);
-}
-
-button:focus-visible, input:focus-visible, a:focus-visible {
-    outline: 3px solid rgba(8,126,120,.35);
-    outline-offset: 2px;
-}
-
-.error-msg { border-radius: 5px; }
-
-@media (max-width: 480px) {
-    .login-card { border-radius: 8px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{ animation-duration:.01ms!important; transition-duration:.01ms!important; }
 }
 </style>
 
 </head>
 <body>
 
+<!-- Theme Toggle Button (Moon Icon) -->
+<button class="theme-toggle-btn" id="themeToggleBtn" type="button" onclick="toggleAppTheme()" aria-label="Toggle dark mode">
+    <i class="fa-solid fa-moon" id="themeToggleIcon"></i>
+</button>
+
 <div class="login-container">
 
     <div class="login-card">
 
-        <div class="logo-container">
-            <img
-                src="toursphere-logo.png"
-                alt="Toursphere Travel &amp; Tours"
-                class="logo-img">
+        <!-- Header Branding: Tour-Sphere SUPPLY CHAIN MANAGEMENT -->
+        <div class="brand-top" id="brand-header-section">
+            <h2 class="brand-title">Tour-Sphere</h2>
+            <div class="brand-subtitle">SUPPLY CHAIN MANAGEMENT</div>
         </div>
 
-        <h1 id="login-title">Welcome Back</h1>
-        <p id="login-subtitle" class="subtitle">Sign in to access your HR Portal</p>
+        <!-- Clean Circular Logo (without black box/background) -->
+        <div class="logo-wrapper" id="brand-logo-section">
+            <img
+                src="toursphere-logo.png"
+                alt="Tour-Sphere Logo"
+                id="brand-logo-img">
+        </div>
 
-        <div id="error-message" class="error-msg">
+        <!-- Welcome Headings -->
+        <h1 class="welcome-title" id="login-title">Welcome to Tour-Sphere</h1>
+        <p class="welcome-subtitle" id="login-subtitle">Logistics &amp; Data Coordination Portal</p>
+
+        <!-- Inline Error Message -->
+        <div id="error-message" class="error-msg" role="alert">
             Invalid email or password!
         </div>
 
+        <!-- Main Login Form -->
         <form id="login-form" onsubmit="return loginUser(event)">
 
             <div class="form-group">
-                <label>Email Address</label>
+                <label class="field-label" for="email">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>Email Address</span>
+                </label>
                 <div class="input-wrapper">
-                    <i class="fa-regular fa-envelope input-icon"></i>
-                    <input type="email" id="email" placeholder="name@company.com" required>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-lock input-icon"></i>
-                    <input type="password" id="password" placeholder="Enter your password" required>
-                    <i class="fa-solid fa-eye password-toggle" onclick="togglePassword()"></i>
+                    <input
+                        type="email"
+                        id="email"
+                        class="input-field"
+                        placeholder="Enter your email or username"
+                        autocomplete="username"
+                        required>
                 </div>
             </div>
 
-            <button type="submit" id="loginBtn">
-                <span>Sign In</span>
-                <i class="fa-solid fa-arrow-right"></i>
+            <div class="form-group">
+                <label class="field-label" for="password">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Password</span>
+                </label>
+                <div class="input-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        class="input-field"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                    <i class="fa-solid fa-eye password-toggle" onclick="togglePassword()" title="Toggle password visibility"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                <span>Login</span>
             </button>
 
         </form>
 
-        <div id="login-otp-panel" style="display:none;">
-            <h1>Email Verification</h1>
-            <p id="login-otp-subtitle" class="subtitle">Enter the six-digit code sent to your registered email address.</p>
+        <!-- Security Badge matching screenshot -->
+        <div class="security-badge" id="security-badge-section">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Protected by 256-bit SSL encryption &bull; Tour-Sphere</span>
+        </div>
+
+        <!-- Email Verification (OTP) Panel -->
+        <div id="login-otp-panel" class="sub-panel">
+            <h2>Email Verification</h2>
+            <p id="login-otp-subtitle" class="panel-sub">Enter the six-digit code sent to your registered email address.</p>
             <div id="login-otp-error" class="error-msg"></div>
             <form id="login-otp-form" onsubmit="return verifyLoginOtp(event)">
                 <div class="form-group">
-                    <label for="login-otp">6-Digit Verification Code</label>
-                    <input type="text" id="login-otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                    <label class="field-label" for="login-otp">
+                        <i class="fa-solid fa-key"></i>
+                        <span>6-Digit Verification Code</span>
+                    </label>
+                    <input type="text" id="login-otp" class="input-field" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
                 </div>
-                <button type="submit" id="login-otp-btn">Verify and Sign In</button>
-                <button type="button" id="login-otp-resend-btn" onclick="resendLoginOtp()" style="margin-top:10px; background:#64748B;">Resend Code</button>
+                <button type="submit" class="btn-login" id="login-otp-btn">
+                    <span>Verify and Sign In</span>
+                </button>
+                <button type="button" class="btn-secondary-action" id="login-otp-resend-btn" onclick="resendLoginOtp()">Resend Code</button>
             </form>
-            <div style="text-align:center; margin-top:18px; font-size:13px;">
-                <a href="#" onclick="cancelLoginOtp(event)" style="color:var(--primary); text-decoration:none; font-weight:600;">Back to Login</a>
+            <div class="back-link-wrapper">
+                <a href="#" onclick="cancelLoginOtp(event)">Back to Login</a>
             </div>
         </div>
 
-        <div id="forgot-link" style="text-align:right; margin-top:14px; font-size:13px;">
-            <a href="#" onclick="showRecovery(event)" style="color:var(--primary); text-decoration:none; font-weight:600;">Forgot Password?</a>
+        <!-- Forgot Password Link -->
+        <div id="forgot-link" class="forgot-wrapper">
+            <a href="#" onclick="showRecovery(event)">Forgot Password?</a>
         </div>
 
-        <div id="recovery-panel" style="display:none;">
-            <h1 id="recovery-title">Forgot Password</h1>
-            <p id="recovery-subtitle" class="subtitle" style="margin-bottom:20px;">Enter your registered email to receive a verification code.</p>
+        <!-- Password Recovery Panels -->
+        <div id="recovery-panel" class="sub-panel">
+            <h2 id="recovery-title">Forgot Password</h2>
+            <p id="recovery-subtitle" class="panel-sub">Enter your registered email to receive a verification code.</p>
             <div id="recovery-error" class="error-msg"></div>
 
             <form id="forgot-form" onsubmit="requestPasswordReset(event)">
                 <div class="form-group">
-                    <label for="recovery-email">Registered Email Address</label>
-                    <input type="email" id="recovery-email" placeholder="name@company.com" required>
+                    <label class="field-label" for="recovery-email">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>Registered Email Address</span>
+                    </label>
+                    <input type="email" id="recovery-email" class="input-field" placeholder="name@company.com" required>
                 </div>
-                <button type="submit" id="forgot-btn">Send Verification Code</button>
+                <button type="submit" class="btn-login" id="forgot-btn">
+                    <span>Send Verification Code</span>
+                </button>
             </form>
 
             <form id="otp-form" style="display:none;" onsubmit="verifyPasswordOtp(event)">
                 <div class="form-group">
-                    <label for="recovery-otp">6-Digit Verification Code</label>
-                    <input type="text" id="recovery-otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                    <label class="field-label" for="recovery-otp">
+                        <i class="fa-solid fa-key"></i>
+                        <span>6-Digit Verification Code</span>
+                    </label>
+                    <input type="text" id="recovery-otp" class="input-field" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
                 </div>
-                <button type="submit" id="otp-btn">Verify Code</button>
-                <button type="button" id="resend-btn" onclick="resendPasswordOtp()" style="margin-top:10px; background:#64748B;">Resend Code</button>
+                <button type="submit" class="btn-login" id="otp-btn">
+                    <span>Verify Code</span>
+                </button>
+                <button type="button" class="btn-secondary-action" id="resend-btn" onclick="resendPasswordOtp()">Resend Code</button>
             </form>
 
             <form id="reset-form" style="display:none;" onsubmit="resetPassword(event)">
                 <div class="form-group">
-                    <label for="new-password">New Password</label>
-                    <input type="password" id="new-password" minlength="6" required>
+                    <label class="field-label" for="new-password">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>New Password</span>
+                    </label>
+                    <input type="password" id="new-password" class="input-field" minlength="6" required>
                 </div>
                 <div class="form-group">
-                    <label for="confirm-password">Confirm New Password</label>
-                    <input type="password" id="confirm-password" minlength="6" required>
+                    <label class="field-label" for="confirm-password">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Confirm New Password</span>
+                    </label>
+                    <input type="password" id="confirm-password" class="input-field" minlength="6" required>
                 </div>
-                <button type="submit" id="reset-btn">Reset Password</button>
+                <button type="submit" class="btn-login" id="reset-btn">
+                    <span>Reset Password</span>
+                </button>
             </form>
 
-            <div style="text-align:center; margin-top:18px; font-size:13px;">
-                <a href="#" onclick="showLogin(event)" style="color:var(--primary); text-decoration:none; font-weight:600;">Back to Login</a>
+            <div class="back-link-wrapper">
+                <a href="#" onclick="showLogin(event)">Back to Login</a>
             </div>
         </div>
 
@@ -523,7 +640,7 @@ function loginUser(event) {
         })
         .finally(() => {
             btn.disabled = false;
-            btn.innerHTML = '<span>Sign In</span><i class="fa-solid fa-arrow-right"></i>';
+            btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i><span>Login</span>';
         });
 
     return false;
@@ -575,6 +692,11 @@ function cancelLoginOtp(event) {
     document.getElementById('login-otp-form').reset();
     document.getElementById('login-otp-panel').style.display = 'none';
     document.getElementById('login-form').style.display = 'block';
+    document.getElementById('login-title').style.display = '';
+    document.getElementById('login-subtitle').style.display = '';
+    document.getElementById('brand-header-section').style.display = '';
+    document.getElementById('brand-logo-section').style.display = '';
+    document.getElementById('security-badge-section').style.display = '';
     document.getElementById('forgot-link').style.display = 'block';
     clearLoginOtpError();
 }
@@ -595,6 +717,7 @@ function showRecovery(event) {
     document.getElementById('login-title').style.display = 'none';
     document.getElementById('login-subtitle').style.display = 'none';
     document.getElementById('login-form').style.display = 'none';
+    document.getElementById('security-badge-section').style.display = 'none';
     document.getElementById('forgot-link').style.display = 'none';
     document.getElementById('recovery-panel').style.display = 'block';
     showRecoveryStep('forgot');
@@ -607,6 +730,9 @@ function showLogin(event) {
     document.getElementById('recovery-panel').style.display = 'none';
     document.getElementById('login-title').style.display = '';
     document.getElementById('login-subtitle').style.display = '';
+    document.getElementById('brand-header-section').style.display = '';
+    document.getElementById('brand-logo-section').style.display = '';
+    document.getElementById('security-badge-section').style.display = '';
     document.getElementById('login-form').style.display = 'block';
     document.getElementById('forgot-link').style.display = 'block';
     clearRecoveryError();
@@ -736,6 +862,34 @@ styleSheet.innerText = `
   100% { transform: translateX(0); }
 }`;
 document.head.appendChild(styleSheet);
+
+// Dark / Light Theme Toggle Support
+function updateThemeIcon(theme) {
+    const icon = document.getElementById('themeToggleIcon');
+    if (!icon) return;
+    if (theme === 'dark') {
+        icon.className = 'fa-solid fa-sun';
+    } else {
+        icon.className = 'fa-solid fa-moon';
+    }
+}
+
+function toggleAppTheme() {
+    const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+        localStorage.setItem('hrms_admin_theme', nextTheme);
+    } catch (e) {}
+    updateThemeIcon(nextTheme);
+}
+
+// Initial theme icon sync
+try {
+    const savedTheme = localStorage.getItem('hrms_admin_theme') || 'light';
+    document.documentElement.dataset.theme = savedTheme;
+    updateThemeIcon(savedTheme);
+} catch (e) {}
 </script>
 
 </body>

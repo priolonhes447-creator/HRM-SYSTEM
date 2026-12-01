@@ -1,5 +1,11 @@
 Options -Indexes
 
+# Allow the maximum applicant image sizes while submitting the application form.
+<IfModule php_module>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 90M
+</IfModule>
+
 # Never serve configuration, source metadata, database exports, or deployment files.
 <FilesMatch "(?i)(^\.|\.env$|\.sql$|\.db$|\.log$|\.md$|\.lock$|\.phar$|\.toml$|\.vbs$|package\.json$|composer\.json$)">
     <IfModule mod_authz_core.c>

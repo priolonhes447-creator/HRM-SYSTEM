@@ -30,7 +30,7 @@ HRMS is a vanilla HTML/CSS/JavaScript frontend with a PHP 8 and PostgreSQL API. 
    The dashboard includes Ness, a system-workflow help assistant for HR and Admin. It uses curated, server-side answers about this application only, returns an explicit outside-scope response for other questions, and does not query or send employee/applicant records to an AI provider.
    For an existing installation that only needs this name-protection rule, back up the database and run `repair-duplicate-person-names.sql`. The repair does not remove or merge existing records.
    If only the employee status constraint needs repair, back up the database and run `repair-employee-status.sql` against the same database used by the API. This focused repair preserves employee rows and reports the active database and resulting constraint.
-   New onboarding checklists set due dates from the checklist start date: Contract Signed in 5 days, Health Card Picture in 20 days, Orientation & Company Policy Review and Role-Specific Training in 10 days, and Complete Required Initial Training in 15 days.
+   New onboarding checklists set due dates from the checklist start date: Contract Signed in 5 days; Orientation & Company Policy Review in 14 days; Health Card in 30 days; Medical Document, NBI Document, SSS Document Picture, Pag-IBIG Document Picture, PSA Picture, and Complete Required Initial Training in 21 days; and Role-Specific Training in 28 days. Employees upload SSS and Pag-IBIG document pictures from User Account → My Onboarding.
 5. Install PHP dependencies:
 
    ```bash

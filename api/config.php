@@ -64,10 +64,15 @@ define('JWT_EXPIRES_IN', max(300, (int)(getenv('JWT_EXPIRES_IN') ?: 86400)));
 define('MAIL_HOST', getenv('MAIL_HOST') ?: '');
 define('MAIL_PORT', (int)(getenv('MAIL_PORT') ?: 587));
 define('MAIL_USERNAME', getenv('MAIL_USERNAME') ?: '');
-define('MAIL_PASSWORD', getenv('MAIL_PASSWORD') ?: '');
+$mailPassword = getenv('MAIL_PASSWORD') ?: '';
+if (strtolower(MAIL_HOST) === 'smtp.gmail.com') {
+    $mailPassword = preg_replace('/\s+/', '', $mailPassword);
+}
+define('MAIL_PASSWORD', $mailPassword);
 define('MAIL_ENCRYPTION', strtolower(getenv('MAIL_ENCRYPTION') ?: 'tls'));
 define('MAIL_FROM_ADDRESS', getenv('MAIL_FROM_ADDRESS') ?: '');
 define('MAIL_FROM_NAME', getenv('MAIL_FROM_NAME') ?: 'HRMS');
+define('APP_URL', rtrim(getenv('APP_URL') ?: '', '/'));
 
 /**
  * Get the PostgreSQL connection used by every API request.
@@ -132,6 +137,11 @@ function describeSystemActivity(string $route, string $method): string {
     if (preg_match('#^onboarding/\d+$#', $route)) return $method === 'DELETE' ? 'deleted an onboarding task' : 'updated an onboarding task';
     if ($route === 'leave/request') return 'submitted a leave request';
     if (preg_match('#^leave/\d+/status$#', $route)) return 'updated a leave request';
+    if ($route === 'documents/request' && $method === 'POST') return 'submitted a document request';
+    if (preg_match('#^documents/\d+/status$#', $route)) return 'updated a document request';
+    if ($route === 'job-postings' && $method === 'POST') return 'created a job posting';
+    if (preg_match('#^job-postings/[A-Za-z0-9_-]+$#', $route)) return $method === 'DELETE' ? 'deleted a job posting' : 'updated a job posting';
+    if ($route === 'job-website/settings' && $method === 'PUT') return 'updated job website settings';
     if ($route === 'attendance/clock-in') return 'clocked in';
     if ($route === 'attendance/clock-out') return 'clocked out';
     if ($route === 'auth/reset-password') return 'reset their password';

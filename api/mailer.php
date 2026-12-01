@@ -77,6 +77,7 @@ function sendInterviewScheduledEmail(string $recipient, array $interview): void 
     $details = [
         'Applicant' => $interview['applicant_name'],
         'Position' => $interview['position'] ?: 'Not specified',
+        'Interview Stage' => $interview['stage'] ?: 'First Interview',
         'Interview Date' => $interview['interview_date'],
         'Interview Time' => $interview['interview_time'],
         'Interviewer' => $interview['interviewer'],
@@ -106,13 +107,31 @@ function sendInterviewScheduledEmail(string $recipient, array $interview): void 
     $mail->setFrom(MAIL_FROM_ADDRESS, MAIL_FROM_NAME);
     $mail->addAddress($recipient);
     $mail->isHTML(true);
-    $mail->Subject = 'Your interview has been scheduled';
-    $mail->Body = '<p>Hello ' . $escape($interview['applicant_name']) . ',</p>'
-        . '<p>Your interview has been scheduled. Here are the details:</p>'
-        . '<table style="width:100%;max-width:640px;border-collapse:collapse;">' . $rows . '</table>'
-        . '<p>Please contact the Recruitment Team if you have any questions.</p>';
-    $mail->AltBody = "Hello {$interview['applicant_name']},\n\nYour interview has been scheduled.\n\n"
-        . implode("\n", $plainDetails)
-        . "\n\nPlease contact the Recruitment Team if you have any questions.";
+    if (($interview['stage'] ?? '') === 'First Interview') {
+        $confirmationUrl = $escape($interview['confirmation_url'] ?? '');
+        $mail->Subject = 'Please confirm your First Interview availability';
+        $mail->Body = '<p>Hello ' . $escape($interview['applicant_name']) . ',</p>'
+            . '<p>Are you available for your First Interview on the scheduled date and time? Please use one of the options below to confirm your availability.</p>'
+            . '<table style="width:100%;max-width:640px;border-collapse:collapse;">' . $rows . '</table>'
+            . '<p><a href="' . $confirmationUrl . '&amp;response=available" style="display:inline-block;margin:8px 8px 8px 0;padding:11px 18px;background:#15803d;color:#fff;text-decoration:none;border-radius:6px;">Yes, I can attend</a>'
+            . '<a href="' . $confirmationUrl . '&amp;response=unavailable" style="display:inline-block;margin:8px 0;padding:11px 18px;background:#b91c1c;color:#fff;text-decoration:none;border-radius:6px;">No, I cannot attend</a></p>'
+            . '<p>Please contact the Recruitment Team if you have questions.</p>';
+        $mail->AltBody = "Hello {$interview['applicant_name']},\n\nAre you available for your First Interview on the scheduled date and time? Confirm here:\n"
+            . ($interview['confirmation_url'] ?? '') . "&response=available\n"
+            . "If you cannot attend, use this link:\n" . ($interview['confirmation_url'] ?? '') . "&response=unavailable\n\n"
+            . implode("\n", $plainDetails)
+            . "\n\nPlease contact the Recruitment Team if you have questions.";
+    } else {
+        $mail->Subject = 'Your Final Interview schedule';
+        $mail->Body = '<p>Hello ' . $escape($interview['applicant_name']) . ',</p>'
+            . '<p>Your <strong>Final Interview</strong> is scheduled for <strong>'
+            . $escape($interview['interview_date']) . ' at ' . $escape($interview['interview_time'])
+            . '</strong>. Please see the details below:</p>'
+            . '<table style="width:100%;max-width:640px;border-collapse:collapse;">' . $rows . '</table>'
+            . '<p>Please contact the Recruitment Team if you have any questions.</p>';
+        $mail->AltBody = "Hello {$interview['applicant_name']},\n\nYour Final Interview is scheduled for {$interview['interview_date']} at {$interview['interview_time']}.\n\n"
+            . implode("\n", $plainDetails)
+            . "\n\nPlease contact the Recruitment Team if you have any questions.";
+    }
     $mail->send();
 }

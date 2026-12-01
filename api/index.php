@@ -80,11 +80,345 @@ function ensureContractSignedPhotoColumn(PDO $pdo): void {
         return;
     }
     $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS contract_signed_photo_path VARCHAR(100) DEFAULT ''");
+    $pdo->exec("ALTER TABLE employees ADD COLUMN IF NOT EXISTS medical_document_path VARCHAR(100) DEFAULT ''");
+    $pdo->exec("ALTER TABLE interviews ADD COLUMN IF NOT EXISTS stage VARCHAR(50) DEFAULT 'First Interview'");
+    $pdo->exec("UPDATE interviews SET stage = 'First Interview' WHERE stage IS NULL OR stage = ''");
     $columnEnsured = true;
+}
+
+function ensureInterviewAvailabilityColumns(PDO $pdo): void {
+    static $columnsEnsured = false;
+    if ($columnsEnsured) {
+        return;
+    }
+
+    $pdo->exec("ALTER TABLE interviews ADD COLUMN IF NOT EXISTS availability_token_hash TEXT");
+    $pdo->exec("ALTER TABLE interviews ADD COLUMN IF NOT EXISTS availability_response VARCHAR(20) NOT NULL DEFAULT 'Not Requested'");
+    $pdo->exec("ALTER TABLE interviews ADD COLUMN IF NOT EXISTS availability_responded_at TIMESTAMP WITHOUT TIME ZONE");
+    $columnsEnsured = true;
+}
+
+function defaultJobWebsitePostings(): array {
+    return [
+        ['ops1', 'Driver', 'Transport Operations', 'Experienced', 0, true, 'Drive tour vehicles safely, follow assigned trip schedules, and help passengers travel comfortably.', ['Safe driving', 'Vehicle inspection', 'Passenger assistance'], ['Inspect the assigned vehicle before and after each trip.', 'Follow trip assignments and coordinate updates with the dispatcher.', 'Assist passengers with boarding and luggage while following safety procedures.']],
+        ['ops2', 'Operations Manager', 'Operations Management', 'Management', 0, true, 'Oversee daily travel operations, manage staff assignments, and keep services running smoothly.', ['Operations planning', 'People management', 'Service quality'], ['Plan daily operations and allocate staff and vehicles.', 'Monitor service quality and resolve operational concerns.', 'Review team performance and coordinate improvements across departments.']],
+        ['ops3', 'Team Leader', 'Team Supervision', 'Supervisory', 1, false, 'Guide operations staff, organize daily tasks, and support the team in meeting service standards.', ['Team supervision', 'Task coordination', 'Problem solving'], ['Assign tasks and brief team members on daily priorities.', 'Monitor progress and help staff resolve service concerns.', 'Report operational updates and handover notes to management.']],
+        ['ops4', 'Dispatcher', 'Dispatch Operations', 'Experienced', 1, false, 'Assign drivers and vehicles, monitor trip progress, and communicate schedule changes to the team.', ['Dispatch coordination', 'Schedule management', 'Communication'], ['Match trip assignments with available drivers and vehicles.', 'Monitor departures and trip updates throughout each shift.', 'Communicate delays, changes, and service concerns to the operations team.']],
+        ['ops5', 'Tour Coordinator', 'Tour Operations', 'Experienced', 2, false, 'Coordinate tour arrangements and work with drivers, guides, and service partners to keep trips organized.', ['Tour coordination', 'Itinerary planning', 'Guest assistance'], ['Confirm trip arrangements and prepare tour schedules.', 'Coordinate with drivers, guides, and service partners before departures.', 'Assist guests and resolve concerns during scheduled tours.']],
+        ['ops6', 'Reservations Officer', 'Bookings & Reservations', 'Entry level', 2, false, 'Handle booking inquiries, maintain reservation records, and confirm trip details with guests and operations staff.', ['Booking management', 'Customer service', 'Record keeping'], ['Respond to booking inquiries and explain available tour options.', 'Record reservation details and confirm booking requirements.', 'Share confirmed schedules and passenger updates with operations staff.']],
+        ['ops7', 'Fleet Supervisor', 'Fleet Operations', 'Supervisory', 3, false, 'Oversee vehicle readiness, maintenance schedules, and fleet records to support reliable daily trips.', ['Fleet coordination', 'Maintenance planning', 'Safety checks'], ['Check vehicle availability and readiness for scheduled trips.', 'Coordinate preventive maintenance and report vehicle concerns.', 'Maintain fleet records and communicate availability to dispatch.']],
+        ['ops8', 'Vehicle Mechanic', 'Vehicle Maintenance', 'Skilled', 3, false, 'Inspect, maintain, and repair tour vehicles to help keep the fleet safe and ready for service.', ['Vehicle diagnostics', 'Preventive maintenance', 'Repair documentation'], ['Inspect vehicles and identify mechanical concerns.', 'Perform scheduled maintenance and approved repairs.', 'Document completed work and report vehicle readiness to the fleet supervisor.']],
+        ['ops9', 'Operations Assistant', 'Operations Support', 'Entry level', 4, false, 'Support daily trip arrangements, prepare operational records, and assist the dispatch and coordination teams.', ['Administrative support', 'Trip documentation', 'Coordination'], ['Prepare trip documents and keep operational records organized.', 'Assist with staff schedules and daily trip arrangements.', 'Relay updates and follow up on tasks with dispatch and tour coordinators.']]
+    ];
+}
+
+function jobPostingBooleanForDatabase(bool $value): string {
+    return $value ? 'true' : 'false';
+}
+
+function ensureJobWebsiteTables(PDO $pdo): void {
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS job_postings (
+            id VARCHAR(64) PRIMARY KEY,
+            title VARCHAR(160) NOT NULL,
+            company VARCHAR(160) NOT NULL,
+            sector VARCHAR(160) NOT NULL,
+            employment_type VARCHAR(80) NOT NULL,
+            experience_level VARCHAR(80) NOT NULL,
+            description TEXT NOT NULL,
+            skills JSONB NOT NULL DEFAULT '[]'::jsonb,
+            tasks JSONB NOT NULL DEFAULT '[]'::jsonb,
+            featured BOOLEAN NOT NULL DEFAULT FALSE,
+            published BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    ");
+    $pdo->exec("ALTER TABLE job_postings ADD COLUMN IF NOT EXISTS hiring BOOLEAN NOT NULL DEFAULT TRUE");
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS job_website_settings (
+            id SMALLINT PRIMARY KEY CHECK (id = 1),
+            application_url TEXT NOT NULL DEFAULT '',
+            brand_name VARCHAR(100) NOT NULL DEFAULT 'Toursphere',
+            primary_color VARCHAR(7) NOT NULL DEFAULT '#008ff0',
+            accent_color VARCHAR(7) NOT NULL DEFAULT '#063777',
+            background_color VARCHAR(7) NOT NULL DEFAULT '#f5fbff',
+            text_color VARCHAR(7) NOT NULL DEFAULT '#083777',
+            hero_image_url TEXT NOT NULL DEFAULT '',
+            show_hero BOOLEAN NOT NULL DEFAULT TRUE,
+            show_requirements BOOLEAN NOT NULL DEFAULT TRUE,
+            seeded_jobs BOOLEAN NOT NULL DEFAULT FALSE,
+            updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    ");
+    $pdo->exec("
+        INSERT INTO job_website_settings (id)
+        VALUES (1)
+        ON CONFLICT (id) DO NOTHING
+    ");
+
+    $pdo->beginTransaction();
+    try {
+        $settings = $pdo->query('SELECT seeded_jobs FROM job_website_settings WHERE id = 1 FOR UPDATE')->fetch();
+        if ($settings && !filter_var($settings['seeded_jobs'], FILTER_VALIDATE_BOOLEAN)) {
+            $insert = $pdo->prepare("
+                INSERT INTO job_postings (
+                    id, title, company, sector, employment_type, experience_level,
+                    description, skills, tasks, featured, published, created_at
+                )
+                VALUES (?, ?, 'Toursphere', ?, 'Full-time', ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), ?, TRUE,
+                    CURRENT_TIMESTAMP - (? * INTERVAL '1 day'))
+                ON CONFLICT (id) DO NOTHING
+            ");
+            foreach (defaultJobWebsitePostings() as [$id, $title, $sector, $level, $days, $featured, $description, $skills, $tasks]) {
+                $insert->execute([
+                    $id, $title, $sector, $level, $description,
+                    json_encode($skills, JSON_THROW_ON_ERROR),
+                    json_encode($tasks, JSON_THROW_ON_ERROR),
+                    jobPostingBooleanForDatabase($featured), $days
+                ]);
+            }
+            $pdo->exec("UPDATE job_website_settings SET seeded_jobs = TRUE WHERE id = 1");
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $error;
+    }
+}
+
+function jobPostingForApi(array $job): array {
+    $createdAt = strtotime((string)($job['created_at'] ?? 'now')) ?: time();
+    $skills = is_array($job['skills'] ?? null) ? $job['skills'] : json_decode((string)($job['skills'] ?? '[]'), true);
+    $tasks = is_array($job['tasks'] ?? null) ? $job['tasks'] : json_decode((string)($job['tasks'] ?? '[]'), true);
+    return [
+        'id' => (string)$job['id'],
+        'title' => (string)$job['title'],
+        'company' => (string)$job['company'],
+        'sector' => (string)$job['sector'],
+        'type' => (string)$job['employment_type'],
+        'level' => (string)$job['experience_level'],
+        'days' => max(0, (int)floor((time() - $createdAt) / 86400)),
+        'featured' => filter_var($job['featured'] ?? false, FILTER_VALIDATE_BOOLEAN),
+        'published' => filter_var($job['published'] ?? false, FILTER_VALIDATE_BOOLEAN),
+        'hiring' => filter_var($job['hiring'] ?? true, FILTER_VALIDATE_BOOLEAN),
+        'desc' => (string)$job['description'],
+        'skills' => is_array($skills) ? $skills : [],
+        'tasks' => is_array($tasks) ? $tasks : [],
+        'created_at' => (string)$job['created_at'],
+        'updated_at' => (string)$job['updated_at']
+    ];
+}
+
+function validateJobPostingInput(array $input): array {
+    $textFields = [
+        'title' => 160,
+        'company' => 160,
+        'sector' => 160,
+        'type' => 80,
+        'level' => 80,
+        'desc' => 12000
+    ];
+    $job = [];
+    foreach ($textFields as $field => $maxLength) {
+        $value = trim((string)($input[$field] ?? ''));
+        if ($value === '' && in_array($field, ['title', 'company', 'sector', 'type', 'level', 'desc'], true)) {
+            respondError("{$field} is required.", 400);
+        }
+        if (strlen($value) > $maxLength) respondError("{$field} must not exceed {$maxLength} characters.", 400);
+        $job[$field] = $value;
+    }
+    foreach (['skills', 'tasks'] as $field) {
+        $values = $input[$field] ?? [];
+        if (!is_array($values) || count($values) > 30) respondError("{$field} must be a list of no more than 30 items.", 400);
+        $job[$field] = [];
+        foreach ($values as $value) {
+            if (!is_string($value)) respondError("Each {$field} item must be text.", 400);
+            $value = trim($value);
+            $maxLength = $field === 'skills' ? 120 : 500;
+            if (strlen($value) > $maxLength) respondError("Each {$field} item must not exceed {$maxLength} characters.", 400);
+            if ($value !== '') $job[$field][] = $value;
+        }
+    }
+    foreach (['featured', 'published'] as $field) {
+        if (!isset($input[$field]) || !is_bool($input[$field])) respondError("{$field} must be true or false.", 400);
+        $job[$field] = $input[$field];
+    }
+    return $job;
+}
+
+function validJobWebsiteUrl(string $url, bool $allowRelative = false): bool {
+    if ($url === '') return true;
+    if (filter_var($url, FILTER_VALIDATE_URL)) {
+        $scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+        return in_array($scheme, ['http', 'https'], true);
+    }
+    return $allowRelative
+        && str_starts_with($url, '/')
+        && !str_starts_with($url, '//')
+        && !preg_match('/[\r\n]/', $url);
+}
+
+function jobWebsiteSettingsForApi(array $settings): array {
+    return [
+        'applicationUrl' => (string)$settings['application_url'],
+        'brandName' => (string)$settings['brand_name'],
+        'primaryColor' => (string)$settings['primary_color'],
+        'accentColor' => (string)$settings['accent_color'],
+        'backgroundColor' => (string)$settings['background_color'],
+        'textColor' => (string)$settings['text_color']
+    ];
+}
+
+function applicantInterviewConfirmationUrl(string $token): string {
+    $baseUrl = APP_URL;
+    if ($baseUrl === '') {
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host === '' || !preg_match('/^[A-Za-z0-9.-]+(?::\d{1,5})?$/', $host)) {
+            throw new RuntimeException('Unable to build the applicant confirmation link. Configure APP_URL in the server environment.');
+        }
+        $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+        $scriptPath = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '/api/index.php'));
+        $basePath = dirname(dirname($scriptPath));
+        $baseUrl = $scheme . '://' . $host . ($basePath === '/' || $basePath === '.' ? '' : $basePath);
+    }
+
+    return $baseUrl . '/applicant-interview-confirmation.html?token=' . rawurlencode($token);
 }
 
 if ($route === 'health' && $requestMethod === 'GET') {
     respondJSON(['status' => 'ok', 'database' => 'postgresql']);
+}
+
+if (in_array($route, ['job-postings', 'job-postings/manage', 'job-website/settings'], true)
+    || preg_match('#^job-postings/[A-Za-z0-9_-]+(?:/hiring)?$#', $route)) {
+    ensureJobWebsiteTables($pdo);
+}
+
+if ($route === 'job-postings' && $requestMethod === 'GET') {
+    $stmt = $pdo->query("
+        SELECT *
+        FROM job_postings
+        WHERE published = TRUE
+        ORDER BY featured DESC, created_at DESC, title ASC
+    ");
+    respondJSON(array_map('jobPostingForApi', $stmt->fetchAll()));
+}
+
+if ($route === 'job-postings/manage' && $requestMethod === 'GET') {
+    $authUser = requireAuth();
+    requireRole($authUser, 'admin');
+    $stmt = $pdo->query("SELECT * FROM job_postings ORDER BY created_at DESC, title ASC");
+    respondJSON(array_map('jobPostingForApi', $stmt->fetchAll()));
+}
+
+if ($route === 'job-postings' && $requestMethod === 'POST') {
+    $authUser = requireAuth();
+    requireRole($authUser, 'admin');
+    $job = validateJobPostingInput($input);
+    $id = bin2hex(random_bytes(16));
+    $stmt = $pdo->prepare("
+        INSERT INTO job_postings (
+            id, title, company, sector, employment_type, experience_level,
+            description, skills, tasks, featured, published
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), ?, ?)
+        RETURNING *
+    ");
+    $stmt->execute([
+        $id, $job['title'], $job['company'], $job['sector'], $job['type'], $job['level'],
+        $job['desc'],
+        json_encode($job['skills'], JSON_THROW_ON_ERROR),
+        json_encode($job['tasks'], JSON_THROW_ON_ERROR),
+        jobPostingBooleanForDatabase($job['featured']),
+        jobPostingBooleanForDatabase($job['published'])
+    ]);
+    respondJSON(['message' => 'Job posting created.', 'job' => jobPostingForApi($stmt->fetch())], 201);
+}
+
+if (preg_match('#^job-postings/([A-Za-z0-9_-]+)/hiring$#', $route, $matches) && $requestMethod === 'PUT') {
+    $authUser = requireAuth();
+    requireRole($authUser, 'admin');
+    $hiring = $input['hiring'] ?? null;
+    if (!is_bool($hiring)) respondError('hiring must be true or false.', 400);
+
+    $stmt = $pdo->prepare('UPDATE job_postings SET hiring = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? RETURNING *');
+    $stmt->execute([jobPostingBooleanForDatabase($hiring), $matches[1]]);
+    $updatedJob = $stmt->fetch();
+    if (!$updatedJob) respondError('Job posting not found.', 404);
+    respondJSON(['message' => $hiring ? 'Hiring reopened.' : 'Job posting marked not hiring.', 'job' => jobPostingForApi($updatedJob)]);
+}
+
+if (preg_match('#^job-postings/([A-Za-z0-9_-]+)$#', $route, $matches) && $requestMethod === 'PUT') {
+    $authUser = requireAuth();
+    requireRole($authUser, 'admin');
+    $job = validateJobPostingInput($input);
+    $stmt = $pdo->prepare("
+        UPDATE job_postings
+        SET title = ?, company = ?, sector = ?, employment_type = ?, experience_level = ?,
+            description = ?, skills = CAST(? AS jsonb), tasks = CAST(? AS jsonb),
+            featured = ?, published = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+        RETURNING *
+    ");
+    $stmt->execute([
+        $job['title'], $job['company'], $job['sector'], $job['type'], $job['level'],
+        $job['desc'],
+        json_encode($job['skills'], JSON_THROW_ON_ERROR),
+        json_encode($job['tasks'], JSON_THROW_ON_ERROR),
+        jobPostingBooleanForDatabase($job['featured']),
+        jobPostingBooleanForDatabase($job['published']),
+        $matches[1]
+    ]);
+    $updatedJob = $stmt->fetch();
+    if (!$updatedJob) respondError('Job posting not found.', 404);
+    respondJSON(['message' => 'Job posting updated.', 'job' => jobPostingForApi($updatedJob)]);
+}
+
+if (preg_match('#^job-postings/([A-Za-z0-9_-]+)$#', $route, $matches) && $requestMethod === 'DELETE') {
+    $authUser = requireAuth();
+    requireRole($authUser, 'admin');
+    $stmt = $pdo->prepare('DELETE FROM job_postings WHERE id = ?');
+    $stmt->execute([$matches[1]]);
+    if ($stmt->rowCount() !== 1) respondError('Job posting not found.', 404);
+    respondJSON(['message' => 'Job posting deleted.']);
+}
+
+if ($route === 'job-website/settings' && $requestMethod === 'GET') {
+    $stmt = $pdo->query('SELECT * FROM job_website_settings WHERE id = 1');
+    respondJSON(jobWebsiteSettingsForApi($stmt->fetch()));
+}
+
+if ($route === 'job-website/settings' && $requestMethod === 'PUT') {
+    $authUser = requireAuth();
+    requireRole($authUser, 'admin');
+    $applicationUrl = trim((string)($input['applicationUrl'] ?? ''));
+    $brandName = trim((string)($input['brandName'] ?? ''));
+    if (!validJobWebsiteUrl($applicationUrl)) {
+        respondError('Application URL must be a valid HTTP or HTTPS address.', 400);
+    }
+    if ($brandName === '' || strlen($brandName) > 100) {
+        respondError('Brand name is required and must not exceed 100 characters.', 400);
+    }
+    $colors = [];
+    foreach (['primaryColor', 'accentColor', 'backgroundColor', 'textColor'] as $field) {
+        $color = trim((string)($input[$field] ?? ''));
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) respondError("{$field} must be a six-digit hex color.", 400);
+        $colors[$field] = $color;
+    }
+    $stmt = $pdo->prepare("
+        UPDATE job_website_settings
+        SET application_url = ?, brand_name = ?, primary_color = ?, accent_color = ?,
+            background_color = ?, text_color = ?, hero_image_url = '',
+            show_hero = TRUE, show_requirements = TRUE, updated_at = CURRENT_TIMESTAMP
+        WHERE id = 1
+        RETURNING *
+    ");
+    $stmt->execute([
+        $applicationUrl, $brandName, $colors['primaryColor'], $colors['accentColor'],
+        $colors['backgroundColor'], $colors['textColor']
+    ]);
+    respondJSON(['message' => 'Job website settings saved.', 'settings' => jobWebsiteSettingsForApi($stmt->fetch())]);
 }
 
 // Helper: Password verification & hashing using password_hash/bcrypt
@@ -252,12 +586,118 @@ function issuePasswordReset($pdo, $email, $enforceCooldown = false) {
 
 // Default Onboarding Checklist definition
 $DEFAULT_ONBOARDING_TASKS = [
+    ['task' => 'Medical Document', 'offset' => 21],
     ['task' => 'Contract Signed', 'offset' => 5],
-    ['task' => 'Health Card Picture', 'offset' => 20],
-    ['task' => 'Orientation & Company Policy Review', 'offset' => 10],
-    ['task' => 'Role-Specific Training', 'offset' => 10],
-    ['task' => 'Complete Required Initial Training', 'offset' => 15]
+    ['task' => 'Health Card', 'offset' => 30],
+    ['task' => 'NBI Document', 'offset' => 21],
+    ['task' => 'SSS Document Picture', 'offset' => 21],
+    ['task' => 'Pag-IBIG Document Picture', 'offset' => 21],
+    ['task' => 'PSA Picture', 'offset' => 21],
+    ['task' => 'Orientation & Company Policy Review', 'offset' => 14],
+    ['task' => 'Role-Specific Training', 'offset' => 28],
+    ['task' => 'Complete Required Initial Training', 'offset' => 21]
 ];
+
+function reconcileOnboardingChecklist(PDO $pdo, int $employeeDbId, array $defaultTasks): void {
+    $stmt = $pdo->prepare("SELECT id, task, status, due_date, created_at FROM onboarding_tasks WHERE employee_id = ? ORDER BY created_at, id");
+    $stmt->execute([$employeeDbId]);
+    $existingTasks = $stmt->fetchAll();
+    if (!$existingTasks) {
+        return;
+    }
+
+    $startDate = new DateTime($existingTasks[0]['created_at'] ?? 'now');
+    $aliases = [
+        'health card picture' => 'Health Card',
+        'nbi document picture' => 'NBI Document',
+        'medical document picture' => 'Medical Document',
+        '30-day check-in & feedback session' => 'Complete Required Initial Training'
+    ];
+    $existingByName = [];
+    foreach ($existingTasks as $existingTask) {
+        $name = strtolower(trim($existingTask['task']));
+        $name = $aliases[$name] ?? $existingTask['task'];
+        $existingByName[strtolower($name)] = $existingTask;
+    }
+    $hasDefaultTask = false;
+    foreach ($defaultTasks as $task) {
+        if (isset($existingByName[strtolower($task['task'])])) {
+            $hasDefaultTask = true;
+            break;
+        }
+    }
+    if (!$hasDefaultTask) {
+        return;
+    }
+
+    $insert = $pdo->prepare("INSERT INTO onboarding_tasks (employee_id, task, status, due_date) VALUES (?, ?, 'Pending', ?)");
+    $update = $pdo->prepare("UPDATE onboarding_tasks SET task = ?, due_date = ? WHERE id = ?");
+    foreach ($defaultTasks as $task) {
+        $name = strtolower($task['task']);
+        $dueDate = clone $startDate;
+        $dueDate->modify("+{$task['offset']} days");
+        $dueString = $dueDate->format('Y-m-d');
+        if (isset($existingByName[$name])) {
+            $existingTask = $existingByName[$name];
+            $update->execute([$task['task'], $dueString, $existingTask['id']]);
+            continue;
+        }
+        $insert->execute([$employeeDbId, $task['task'], $dueString]);
+    }
+}
+
+function employeeDocumentFileExists($storedPath): bool {
+    if (!is_string($storedPath) || trim($storedPath) === '') {
+        return false;
+    }
+    $path = __DIR__ . '/applicant-id-photos/' . basename($storedPath);
+    return is_file($path) && filesize($path) > 0;
+}
+
+function synchronizeOnboardingDocumentStatuses(PDO $pdo, ?int $employeeDbId = null): void {
+    $documentTaskColumns = [
+        'medical document' => 'medical_document_path',
+        'contract signed' => 'contract_signed_photo_path',
+        'health card' => 'health_card_photo_path',
+        'health card picture' => 'health_card_photo_path',
+        'nbi document' => 'nbi_photo_path',
+        'nbi document picture' => 'nbi_photo_path',
+        'sss document picture' => 'sss_photo_path',
+        'pag-ibig document picture' => 'pag_ibig_photo_path',
+        'psa picture' => 'psa_photo_path'
+    ];
+    $sql = "
+        SELECT ot.id, ot.task, ot.status, e.medical_document_path, e.contract_signed_photo_path,
+               e.health_card_photo_path, e.nbi_photo_path, e.sss_photo_path, e.pag_ibig_photo_path, e.psa_photo_path
+        FROM onboarding_tasks ot
+        JOIN employees e ON e.id = ot.employee_id
+    ";
+    $params = [];
+    if ($employeeDbId !== null) {
+        $sql .= ' WHERE e.id = ?';
+        $params[] = $employeeDbId;
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $update = $pdo->prepare("UPDATE onboarding_tasks SET status = ? WHERE id = ? AND status <> ?");
+    foreach ($stmt->fetchAll() as $row) {
+        $column = $documentTaskColumns[strtolower(trim($row['task']))] ?? null;
+        if ($column === null) {
+            continue;
+        }
+        $status = employeeDocumentFileExists($row[$column]) ? 'Completed' : 'Pending';
+        if ($row['status'] !== $status) {
+            $update->execute([$status, (int)$row['id'], $status]);
+        }
+    }
+}
+
+function synchronizeExistingOnboardings(PDO $pdo, array $defaultTasks): void {
+    $employeeIds = $pdo->query("SELECT DISTINCT employee_id FROM onboarding_tasks")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($employeeIds as $employeeId) {
+        reconcileOnboardingChecklist($pdo, (int)$employeeId, $defaultTasks);
+    }
+}
 
 // Helper: Start onboarding for an employee
 function startOnboardingChecklist($pdo, $employeeDbId, $DEFAULT_ONBOARDING_TASKS) {
@@ -265,6 +705,7 @@ function startOnboardingChecklist($pdo, $employeeDbId, $DEFAULT_ONBOARDING_TASKS
     $stmt = $pdo->prepare("SELECT COUNT(*) as cnt FROM onboarding_tasks WHERE employee_id = ?");
     $stmt->execute([$employeeDbId]);
     if ($stmt->fetch()['cnt'] > 0) {
+        reconcileOnboardingChecklist($pdo, (int)$employeeDbId, $DEFAULT_ONBOARDING_TASKS);
         return ['already_started' => true];
     }
 
@@ -321,14 +762,101 @@ function normalizeEmployeeDepartment($department): string {
         : $department;
 }
 
+function normalizePersonName(string $name): string {
+    return strtolower(trim(preg_replace('/\s+/', ' ', $name)));
+}
+
+function checkDuplicateEmployeeName(PDO $pdo, string $name, ?int $excludeEmployeeId = null, ?int $excludeUserId = null): ?string {
+    $norm = normalizePersonName($name);
+    if ($norm === '') return null;
+
+    // Check employees table
+    $sqlEmp = "SELECT id, employee_id, email, name FROM employees WHERE LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g')) = ?";
+    $paramsEmp = [$norm];
+    if ($excludeEmployeeId !== null) {
+        $sqlEmp .= " AND id <> ?";
+        $paramsEmp[] = $excludeEmployeeId;
+    }
+    $sqlEmp .= " LIMIT 1";
+    $stmtEmp = $pdo->prepare($sqlEmp);
+    $stmtEmp->execute($paramsEmp);
+    $existingEmp = $stmtEmp->fetch();
+    if ($existingEmp) {
+        // If checking a user edit/create, see if this user is linked to that same employee
+        if ($excludeUserId !== null) {
+            $stmtUser = $pdo->prepare("SELECT employee_id, email FROM users WHERE id = ?");
+            $stmtUser->execute([$excludeUserId]);
+            $currentUser = $stmtUser->fetch();
+            if ($currentUser && (
+                (!empty($currentUser['employee_id']) && $currentUser['employee_id'] === $existingEmp['employee_id']) ||
+                (!empty($currentUser['email']) && strcasecmp($currentUser['email'], $existingEmp['email']) === 0)
+            )) {
+                return null;
+            }
+        }
+        return 'An employee with this name already exists in the system. Duplicate employee names are not allowed across any module.';
+    }
+
+    // Check users table
+    $sqlUser = "SELECT id, employee_id, email, name FROM users WHERE LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g')) = ?";
+    $paramsUser = [$norm];
+    if ($excludeUserId !== null) {
+        $sqlUser .= " AND id <> ?";
+        $paramsUser[] = $excludeUserId;
+    }
+    $sqlUser .= " LIMIT 1";
+    $stmtUser = $pdo->prepare($sqlUser);
+    $stmtUser->execute($paramsUser);
+    $existingUser = $stmtUser->fetch();
+    if ($existingUser) {
+        // If checking an employee edit/create, see if that user is linked to this same employee
+        if ($excludeEmployeeId !== null) {
+            $stmtCurrentEmp = $pdo->prepare("SELECT employee_id, email FROM employees WHERE id = ?");
+            $stmtCurrentEmp->execute([$excludeEmployeeId]);
+            $currentEmp = $stmtCurrentEmp->fetch();
+            if ($currentEmp && (
+                (!empty($currentEmp['employee_id']) && $currentEmp['employee_id'] === $existingUser['employee_id']) ||
+                (!empty($currentEmp['email']) && strcasecmp($currentEmp['email'], $existingUser['email']) === 0)
+            )) {
+                return null;
+            }
+        }
+        return 'An account with this employee name already exists in the system. Duplicate employee names are not allowed across any module.';
+    }
+
+    return null;
+}
+
+function checkDuplicateApplicantOrEmployeeName(PDO $pdo, string $name, ?int $excludeApplicantId = null, ?int $excludeEmployeeId = null): ?string {
+    $norm = normalizePersonName($name);
+    if ($norm === '') return null;
+
+    $sqlApp = "SELECT id, name FROM applicants WHERE LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g')) = ? AND status <> 'Rejected'";
+    $paramsApp = [$norm];
+    if ($excludeApplicantId !== null) {
+        $sqlApp .= " AND id <> ?";
+        $paramsApp[] = $excludeApplicantId;
+    }
+    $sqlApp .= " LIMIT 1";
+    $stmtApp = $pdo->prepare($sqlApp);
+    $stmtApp->execute($paramsApp);
+    if ($stmtApp->fetch()) {
+        return 'A person with this full name already exists in Recruitment records.';
+    }
+
+    return checkDuplicateEmployeeName($pdo, $name, $excludeEmployeeId);
+}
+
 function isDuplicateApplicantSubmission(PDO $pdo, string $email, string $name, string $phone): bool {
     $stmt = $pdo->prepare("
         SELECT 1
         FROM applicants
         WHERE LOWER(BTRIM(COALESCE(email, ''))) = LOWER(BTRIM(?))
-          AND LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g'))
-              = LOWER(REGEXP_REPLACE(BTRIM(?), '[[:space:]]+', ' ', 'g'))
-          AND REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g') = ?
+           OR (
+              LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g'))
+                  = LOWER(REGEXP_REPLACE(BTRIM(?), '[[:space:]]+', ' ', 'g'))
+              AND REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g') = ?
+           )
         LIMIT 1
     ");
     $stmt->execute([$email, $name, $phone]);
@@ -344,10 +872,10 @@ try {
     // 1. AUTH ROUTES
     // --------------------------------------------------------
     if ($route === 'auth/login' && $requestMethod === 'POST') {
-        $email = trim($input['email'] ?? '');
-        $password = trim($input['password'] ?? '');
+        $email = is_string($input['email'] ?? null) ? trim($input['email']) : '';
+        $password = is_string($input['password'] ?? null) ? $input['password'] : '';
 
-        if (!$email || !$password) {
+        if ($email === '' || $password === '') {
             respondError("Email and password are required.", 400);
         }
 
@@ -634,7 +1162,6 @@ try {
     // --------------------------------------------------------
     if ($route === 'ai/chat' && $requestMethod === 'POST') {
         $authUser = requireAuth();
-        requireRole($authUser, 'admin');
         $message = trim((string)($input['message'] ?? ''));
         if (!$message) respondError("Message is required.", 400);
         $messageLength = preg_match_all('/./us', $message);
@@ -659,8 +1186,26 @@ try {
 
         if (!$name) respondError("Name is required.", 400);
 
-        $stmt = $pdo->prepare("UPDATE users SET name = ?, position = ?, department = ? WHERE id = ?");
-        $stmt->execute([$name, $position, $department, $authUser['id']]);
+        $nameCheckError = checkDuplicateEmployeeName($pdo, $name, null, (int)$authUser['id']);
+        if ($nameCheckError) respondError($nameCheckError, 409);
+
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("UPDATE users SET name = ?, position = ?, department = ? WHERE id = ?");
+            $stmt->execute([$name, $position, $department, $authUser['id']]);
+
+            // Sync linked employee record
+            $syncEmp = $pdo->prepare(
+                "UPDATE employees SET name = ?, role = COALESCE(NULLIF(?, ''), role), department = COALESCE(NULLIF(?, ''), department)
+                 WHERE (employee_id = ? AND employee_id IS NOT NULL AND employee_id <> '')
+                    OR LOWER(email) = LOWER(?)"
+            );
+            $syncEmp->execute([$name, $position, $department, $authUser['employee_id'] ?? '', $authUser['email'] ?? '']);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
 
         $stmt = $pdo->prepare("SELECT id, email, role, name, position, department, employee_id FROM users WHERE id = ?");
         $stmt->execute([$authUser['id']]);
@@ -697,10 +1242,11 @@ try {
     // --------------------------------------------------------
     if ($route === 'users' && $requestMethod === 'GET') {
         $authUser = requireAuth();
-        requireExactRole($authUser, 'admin');
+        requireRole($authUser, 'admin');
 
         // Enforce rule: purge orphan user accounts that are not in Employee Records Management
-        $pdo->exec("DELETE FROM users WHERE id NOT IN (
+        // Only target employee accounts; never purge administrative or HR accounts
+        $pdo->exec("DELETE FROM users WHERE role NOT IN ('admin', 'hr') AND LOWER(email) <> 'phnhes@gmail.com' AND id NOT IN (
             SELECT u.id FROM users u
             JOIN employees e ON (e.employee_id = u.employee_id AND u.employee_id IS NOT NULL AND u.employee_id != '')
                              OR LOWER(e.email) = LOWER(u.email)
@@ -729,7 +1275,7 @@ try {
 
     if ($route === 'users' && $requestMethod === 'POST') {
         $authUser = requireAuth();
-        requireExactRole($authUser, 'admin');
+        requireRole($authUser, 'admin');
 
         $email = trim(strtolower($input['email'] ?? ''));
         $password = $input['password'] ?? '';
@@ -741,6 +1287,9 @@ try {
 
         if (!$email || !$password || !$name) respondError("email, password, and name are required.", 400);
         if (!in_array($role, ['admin', 'hr', 'employee'], true)) respondError('Invalid user role.', 400);
+        if ($role === 'admin' && ($authUser['role'] ?? '') !== 'admin') {
+            respondError('Only an administrator can create an admin account.', 403);
+        }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) respondError("A valid email address is required.", 400);
         if (strlen($password) < 6) respondError("Password must be at least 6 characters.", 400);
         if ($role === 'employee') {
@@ -751,6 +1300,10 @@ try {
         $stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = ?");
         $stmt->execute([$email]);
         if ($stmt->fetch()) respondError("An account with this email already exists.", 409);
+
+        // Check if duplicate employee name across system
+        $nameCheckError = checkDuplicateEmployeeName($pdo, $name);
+        if ($nameCheckError) respondError($nameCheckError, 409);
 
         // Check if employee record exists; auto-create one if missing so every user has an employee record
         $stmt = $pdo->prepare("SELECT * FROM employees WHERE (employee_id = ? AND employee_id != '') OR LOWER(email) = ?");
@@ -791,7 +1344,7 @@ try {
 
     if (preg_match('#^users/(\d+)$#', $route, $matches) && $requestMethod === 'PUT') {
         $authUser = requireAuth();
-        requireExactRole($authUser, 'admin');
+        requireRole($authUser, 'admin');
         $id = (int)$matches[1];
         $email = trim(strtolower($input['email'] ?? ''));
         $name = trim($input['name'] ?? '');
@@ -813,10 +1366,16 @@ try {
         $existing->execute([$id]);
         $user = $existing->fetch();
         if (!$user) respondError('User account not found.', 404);
+        if (($user['role'] === 'admin' || $role === 'admin') && ($authUser['role'] ?? '') !== 'admin') {
+            respondError('Only an administrator can modify an admin account.', 403);
+        }
 
         $duplicate = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id <> ?');
         $duplicate->execute([$email, $id]);
         if ($duplicate->fetch()) respondError('An account with this email already exists.', 409);
+
+        $nameCheckError = checkDuplicateEmployeeName($pdo, $name, null, $id);
+        if ($nameCheckError) respondError($nameCheckError, 409);
 
         $pdo->beginTransaction();
         try {
@@ -851,13 +1410,18 @@ try {
 
     if (preg_match('#^users/(\d+)$#', $route, $matches) && $requestMethod === 'DELETE') {
         $authUser = requireAuth();
-        requireExactRole($authUser, 'admin');
+        requireRole($authUser, 'admin');
         $id = (int)$matches[1];
 
         if ($authUser['id'] === $id) respondError("You cannot delete your own account.", 400);
 
         // Deactivate linked employee if exists
-        $stmt = $pdo->prepare("SELECT employee_id, email FROM users WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT employee_id, email, role FROM users WHERE id = ?");
+        $stmt->execute([$id]);
+        $user = $stmt->fetch();
+        if ($user && $user['role'] === 'admin' && ($authUser['role'] ?? '') !== 'admin') {
+            respondError('Only an administrator can delete an admin account.', 403);
+        }
         $stmt->execute([$id]);
         $user = $stmt->fetch();
         if ($user) {
@@ -923,7 +1487,13 @@ try {
         $empId = trim($input['employee_id'] ?? '');
         $name = trim($input['name'] ?? '');
         $email = trim($input['email'] ?? '');
+        if (!$name) {
+            $name = trim(implode(' ', array_filter([$input['first_name'] ?? '', $input['middle_name'] ?? '', $input['last_name'] ?? ''])));
+        }
         if (!$empId || !$name || !$email) respondError("employee_id, name, and email are required.", 400);
+
+        $nameCheckError = checkDuplicateEmployeeName($pdo, $name);
+        if ($nameCheckError) respondError($nameCheckError, 409);
 
         $stmt = $pdo->prepare("INSERT INTO employees (employee_id, name, email, department, role, status, phone, address, date_of_birth, gender, emergency_contact, age, place_of_birth, tin, civil_status, last_name, first_name, middle_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([
@@ -958,10 +1528,19 @@ try {
             if ($employeeCheck->fetchColumn()) respondError('Employee not found.', 404);
         }
 
+        $name = trim($input['name'] ?? '');
+        if (!$name) {
+            $name = trim(implode(' ', array_filter([$input['first_name'] ?? '', $input['middle_name'] ?? '', $input['last_name'] ?? ''])));
+        }
+        if (!$name) respondError("Employee name is required.", 400);
+
+        $nameCheckError = checkDuplicateEmployeeName($pdo, $name, $id);
+        if ($nameCheckError) respondError($nameCheckError, 409);
+
         $stmt = $pdo->prepare("UPDATE employees SET employee_id=?, name=?, email=?, department=?, role=?, status=?, phone=?, address=?, date_of_birth=?, gender=?, emergency_contact=?, age=?, place_of_birth=?, tin=?, civil_status=?, last_name=?, first_name=?, middle_name=? WHERE id=?");
         $stmt->execute([
             $input['employee_id'] ?? '',
-            $input['name'] ?? '',
+            $name,
             $input['email'] ?? '',
             normalizeEmployeeDepartment($input['department'] ?? ''),
             $input['role'] ?? '',
@@ -981,6 +1560,14 @@ try {
             $id
         ]);
         if ($stmt->rowCount() !== 1) respondError("Employee not found or was not updated.", 404);
+
+        // Keep linked user account name synchronized
+        $syncUser = $pdo->prepare(
+            "UPDATE users SET name = ?
+             WHERE (employee_id = ? AND employee_id IS NOT NULL AND employee_id <> '')
+                OR LOWER(email) = LOWER(?)"
+        );
+        $syncUser->execute([$name, $input['employee_id'] ?? '', $input['email'] ?? '']);
 
         $stmt = $pdo->prepare("SELECT * FROM employees WHERE id = ?");
         $stmt->execute([$id]);
@@ -1130,7 +1717,7 @@ try {
         exit;
     }
 
-    if (preg_match('#^employees/(\d+)/(id-photo|2x2-photo|resume|sss-photo|pag-ibig-photo|nbi-photo|health-card-photo|psa-photo|contract-signed-photo)$#', $route, $matches) && $requestMethod === 'GET') {
+    if (preg_match('#^employees/(\d+)/(id-photo|2x2-photo|resume|sss-photo|pag-ibig-photo|nbi-photo|health-card-photo|psa-photo|contract-signed-photo|medical-document)$#', $route, $matches) && $requestMethod === 'GET') {
         $authUser = requireAuth();
         requireRole($authUser, 'admin');
         ensureContractSignedPhotoColumn($pdo);
@@ -1144,7 +1731,8 @@ try {
             'nbi-photo' => 'nbi_photo_path',
             'health-card-photo' => 'health_card_photo_path',
             'psa-photo' => 'psa_photo_path',
-            'contract-signed-photo' => 'contract_signed_photo_path'
+            'contract-signed-photo' => 'contract_signed_photo_path',
+            'medical-document' => 'medical_document_path'
         ];
         $documentColumn = $documentColumns[$matches[2]];
         $sql = "SELECT {$documentColumn} FROM employees WHERE id = ?";
@@ -1160,7 +1748,7 @@ try {
         if (!is_file($documentPath)) respondError('Employee document not found.', 404);
         $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($documentPath);
         $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-        if ($matches[2] === 'resume') {
+        if ($matches[2] === 'resume' || in_array($matches[2], ['contract-signed-photo', 'health-card-photo', 'nbi-photo', 'psa-photo', 'medical-document'], true)) {
             $extensions['application/pdf'] = 'pdf';
         }
         if (!isset($extensions[$mimeType])) respondError('Employee document type is not supported.', 415);
@@ -1234,18 +1822,34 @@ try {
             $authUser = requireAuth();
             requireRole($authUser, 'admin');
         } else {
+            $submitAction = trim((string)($input['submit_action'] ?? ''));
+            if ($submitAction !== 'submit_to_team') {
+                respondError('Applications from the HR Recruitment Portal must not enter the system unless the applicant clicks the Submit to Team button.', 400);
+            }
             $requiredFields = [
                 'first_name' => $firstName,
                 'surname' => $surname,
                 'email' => trim((string)($input['email'] ?? '')),
                 'phone' => trim((string)($input['phone'] ?? '')),
                 'position' => $position,
-                'date_of_birth' => trim((string)($input['date_of_birth'] ?? ''))
+                'date_of_birth' => trim((string)($input['date_of_birth'] ?? '')),
+                'tin' => trim((string)($input['tin'] ?? '')),
+                'sss_number' => trim((string)($input['sss_number'] ?? '')),
+                'pag_ibig_number' => trim((string)($input['pag_ibig_number'] ?? '')),
+                'gender' => trim((string)($input['gender'] ?? '')),
+                'place_of_birth' => trim((string)($input['place_of_birth'] ?? '')),
+                'civil_status' => trim((string)($input['civil_status'] ?? '')),
+                'address' => trim((string)($input['address'] ?? '')),
+                'emergency_contact_name' => trim((string)($input['emergency_contact_name'] ?? '')),
+                'emergency_contact_phone' => trim((string)($input['emergency_contact_phone'] ?? ''))
             ];
             foreach ($requiredFields as $field => $value) {
                 if ($value === '') {
                     respondError('Complete all required information before submitting your application.', 400);
                 }
+            }
+            if (($input['privacy_consent'] ?? '') !== 'agree') {
+                respondError('Agree to the Data Privacy Policy before submitting your application.', 400);
             }
             if (!filter_var($requiredFields['email'], FILTER_VALIDATE_EMAIL)) {
                 respondError('Enter a valid email address before submitting your application.', 400);
@@ -1253,8 +1857,40 @@ try {
             if (!preg_match('/^\d{1,11}$/', preg_replace('/\D/', '', $requiredFields['phone']))) {
                 respondError('Enter a valid phone number with no more than 11 digits.', 400);
             }
-            if (!in_array($position, ['Driver', 'Staff', 'Cashier', 'Team Leader'], true)) {
-                respondError('Select a valid position before submitting your application.', 400);
+            $jobPostingId = trim((string)($input['job_posting_id'] ?? ''));
+            if ($jobPostingId !== '') {
+                if (!preg_match('/^[A-Za-z0-9_-]{1,64}$/', $jobPostingId)) {
+                    respondError('The selected job posting is invalid. Please choose a position again.', 400);
+                }
+                ensureJobWebsiteTables($pdo);
+                $jobPostingStmt = $pdo->prepare('SELECT title, hiring FROM job_postings WHERE id = ? AND published = TRUE');
+                $jobPostingStmt->execute([$jobPostingId]);
+                $jobPosting = $jobPostingStmt->fetch();
+                if (!$jobPosting || $jobPosting['title'] !== $position) {
+                    respondError('The selected job posting is no longer available. Please choose another position.', 409);
+                }
+                if (!filter_var($jobPosting['hiring'], FILTER_VALIDATE_BOOLEAN)) {
+                    respondError('This job posting is no longer accepting applications.', 409);
+                }
+            } else {
+                ensureJobWebsiteTables($pdo);
+                $closedPostingStmt = $pdo->prepare("
+                    SELECT 1
+                    FROM job_postings closed
+                    WHERE closed.title = ? AND closed.published = TRUE AND closed.hiring = FALSE
+                      AND NOT EXISTS (
+                          SELECT 1 FROM job_postings open
+                          WHERE open.title = closed.title AND open.published = TRUE AND open.hiring = TRUE
+                      )
+                    LIMIT 1
+                ");
+                $closedPostingStmt->execute([$position]);
+                if ($closedPostingStmt->fetchColumn()) {
+                    respondError('This job posting is no longer accepting applications.', 409);
+                }
+                if (!in_array($position, ['Driver', 'Staff', 'Cashier', 'Team Leader'], true)) {
+                    respondError('Select a valid position before submitting your application.', 400);
+                }
             }
             foreach (['id_photo', 'id_picture', 'resume'] as $requiredDocument) {
                 if (!$uploadedFiles[$requiredDocument]) {
@@ -1286,9 +1922,15 @@ try {
         if (strlen($normalizedPhone) > 11 || strlen($normalizedEmergencyContactPhone) > 11) {
             respondError('Applicant phone numbers must not exceed 11 digits.', 400);
         }
+        if (!preg_match('/^\d{1,11}$/', $normalizedEmergencyContactPhone)) {
+            respondError('Enter a valid emergency contact phone number with no more than 11 digits.', 400);
+        }
+        if (!preg_match('/^\d{1,11}$/', $normalizedEmergencyContactPhone)) {
+            respondError('Enter a valid emergency contact phone number with no more than 11 digits.', 400);
+        }
         if ($email !== '') {
             if (isDuplicateApplicantSubmission($pdo, $email, $name, $normalizedPhone)) {
-                respondJSON(['message' => 'Your application has already been received.', 'already_submitted' => true]);
+                respondError('An application with the same applicant information already exists.', 409);
             }
 
             $emailStmt = $pdo->prepare("
@@ -1308,19 +1950,9 @@ try {
                 respondError('This email is already in use. Please use a different email address.', 409);
             }
         }
-        $duplicateStmt = $pdo->prepare("
-            SELECT 1 FROM applicants
-            WHERE LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g'))
-                = LOWER(REGEXP_REPLACE(BTRIM(?), '[[:space:]]+', ' ', 'g'))
-            UNION ALL
-            SELECT 1 FROM employees
-            WHERE LOWER(REGEXP_REPLACE(BTRIM(COALESCE(name, '')), '[[:space:]]+', ' ', 'g'))
-                = LOWER(REGEXP_REPLACE(BTRIM(?), '[[:space:]]+', ' ', 'g'))
-            LIMIT 1
-        ");
-        $duplicateStmt->execute([$name, $name]);
-        if ($duplicateStmt->fetch()) {
-            respondError('A person with this full name already exists in Employee or Applicant records.', 409);
+        $duplicateNameError = checkDuplicateApplicantOrEmployeeName($pdo, $name);
+        if ($duplicateNameError) {
+            respondError($duplicateNameError, 409);
         }
 
         $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
@@ -1333,13 +1965,21 @@ try {
             if (!$uploadedFile) {
                 continue;
             }
-            if ($uploadedFile['error'] !== UPLOAD_ERR_OK || $uploadedFile['size'] > 5 * 1024 * 1024) {
+            if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
+                if (in_array($uploadedFile['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                    respondError($field === 'resume'
+                        ? 'The resume must be no larger than 5 MB.'
+                        : 'Each applicant image must be no larger than 20 MB.', 400);
+                }
                 respondError($field === 'resume'
-                    ? 'The resume must be a valid PDF no larger than 5 MB.'
-                    : 'Each applicant image must be valid and no larger than 5 MB.', 400);
+                    ? 'The resume upload could not be processed.'
+                    : 'The applicant image upload could not be processed.', 400);
             }
             $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($uploadedFile['tmp_name']);
             if ($field === 'resume') {
+                if ($uploadedFile['size'] > 5 * 1024 * 1024) {
+                    respondError('The resume must be a valid PDF no larger than 5 MB.', 400);
+                }
                 $resumeFile = fopen($uploadedFile['tmp_name'], 'rb');
                 $resumeHeader = $resumeFile ? fread($resumeFile, 1024) : false;
                 if ($resumeFile) fclose($resumeFile);
@@ -1350,6 +1990,9 @@ try {
                 continue;
             }
             if (!isset($extensions[$mimeType])) respondError('Applicant images must be JPG, PNG, or WebP files.', 415);
+            if ($uploadedFile['size'] > 20 * 1024 * 1024) {
+                respondError('Each applicant image must be no larger than 20 MB.', 400);
+            }
             $photoExtensions[$field] = $extensions[$mimeType];
         }
 
@@ -1374,6 +2017,7 @@ try {
         }
 
         try {
+            $pdo->beginTransaction();
             $stmt = $pdo->prepare("INSERT INTO applicants (name, surname, middle_name, first_name, position, department, email, phone, gender, address, date_of_birth, age, place_of_birth, tin, sss_number, pag_ibig_number, nbi_number, civil_status, emergency_contact, emergency_contact_name, emergency_contact_phone, id_photo_path, id_picture_path, resume_path, sss_photo_path, pag_ibig_photo_path, nbi_photo_path, health_card_photo_path, psa_photo_path, applied_date, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New')");
             $stmt->execute([
                 $name, $surname, $middleName, $firstName, $position,
@@ -1390,11 +2034,14 @@ try {
                 $savedPhotos['psa_picture'] ?? null,
                 $appliedDate
             ]);
+            $newApplicantId = (int)$pdo->lastInsertId();
+            $pdo->commit();
         } catch (Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
             foreach ($savedPhotos as $savedPhoto) @unlink($photoDirectory . '/' . $savedPhoto);
             if ($error instanceof PDOException && $error->getCode() === '23505') {
                 if (isDuplicateApplicantSubmission($pdo, $email, $name, $normalizedPhone)) {
-                    respondJSON(['message' => 'Your application has already been received.', 'already_submitted' => true]);
+                    respondError('An application with the same applicant information already exists.', 409);
                 }
                 if (strpos((string)($error->errorInfo[2] ?? ''), 'applicants_email_unique_idx') !== false) {
                     respondError('This email is already in use. Please use a different email address.', 409);
@@ -1407,7 +2054,7 @@ try {
             throw $error;
         }
 
-        respondJSON(['id' => (int)$pdo->lastInsertId(), 'message' => 'Applicant added successfully.'], 201);
+        respondJSON(['id' => $newApplicantId, 'message' => 'Applicant added successfully.'], 201);
     }
 
     if (preg_match('#^applicants/(\d+)/hire$#', $route, $matches) && $requestMethod === 'POST') {
@@ -1420,11 +2067,34 @@ try {
         $app = $stmt->fetch();
         if (!$app) respondError("Applicant not found.", 404);
         if ($app['status'] === 'Rejected') respondError('Applicants marked as not qualified cannot be hired.', 409);
+        if ($app['status'] === 'Hired') respondError('This applicant has already moved to Employee Account.', 409);
+
+        $firstInterviewPassed = $pdo->prepare("SELECT 1 FROM interviews WHERE applicant_id = ? AND stage = 'First Interview' AND status = 'Completed' LIMIT 1");
+        $firstInterviewPassed->execute([$id]);
+        if (!$firstInterviewPassed->fetchColumn()) {
+            respondError('The applicant must pass the First Interview before an employee account can be created.', 409);
+        }
+
+        $finalInterviewPassed = $pdo->prepare("SELECT 1 FROM interviews WHERE applicant_id = ? AND stage = 'Final Interview' AND status = 'Completed' LIMIT 1");
+        $finalInterviewPassed->execute([$id]);
+        if (!$finalInterviewPassed->fetchColumn()) {
+            respondError('The applicant must pass the Final Interview before an employee account can be created.', 409);
+        }
+
+        $empName = trim($app['name'] ?? '');
+        $nameCheck = checkDuplicateEmployeeName($pdo, $empName);
+        if ($nameCheck) {
+            respondError("Cannot hire applicant: {$nameCheck}", 409);
+        }
 
         $email = trim($app['email'] ?? '');
-        if (!$email) {
-            $slug = strtolower(preg_replace('/[^a-z0-9]+/', '', $app['name']));
-            $email = ($slug ?: 'employee') . '@company.com';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            respondError('A valid email address from the application is required to create the employee account.', 400);
+        }
+        $existingAccount = $pdo->prepare('SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) UNION ALL SELECT 1 FROM employees WHERE LOWER(email) = LOWER(?) LIMIT 1');
+        $existingAccount->execute([$email, $email]);
+        if ($existingAccount->fetchColumn()) {
+            respondError('The email address provided by this applicant is already associated with an account or employee. Resolve the duplicate before hiring.', 409);
         }
 
         $pdo->beginTransaction();
@@ -1499,6 +2169,54 @@ try {
     // --------------------------------------------------------
     // 6. INTERVIEW ROUTES (Admin Only)
     // --------------------------------------------------------
+    if ($route === 'interviews/confirmation' && in_array($requestMethod, ['GET', 'POST'], true)) {
+        ensureInterviewAvailabilityColumns($pdo);
+        $token = trim((string)($requestMethod === 'GET' ? ($_GET['token'] ?? '') : ($input['token'] ?? '')));
+        if (!preg_match('/^[a-f0-9]{64}$/i', $token)) {
+            respondError('This interview confirmation link is invalid.', 400);
+        }
+
+        $tokenHash = hash('sha256', $token);
+        if ($requestMethod === 'GET') {
+            $stmt = $pdo->prepare("
+                SELECT i.stage,
+                       TO_CHAR(i.scheduled_at, 'FMDay, FMMonth FMDD, YYYY') AS interview_date,
+                       TO_CHAR(i.scheduled_at, 'HH12:MI AM') AS interview_time,
+                       i.interviewer, i.location, i.availability_response,
+                       a.name AS applicant_name, a.position AS applicant_position
+                FROM interviews i
+                JOIN applicants a ON a.id = i.applicant_id
+                WHERE i.availability_token_hash = ? AND i.stage = 'First Interview'
+            ");
+            $stmt->execute([$tokenHash]);
+            $interview = $stmt->fetch();
+            if (!$interview) {
+                respondError('This interview confirmation link is invalid or no longer available.', 404);
+            }
+            respondJSON($interview);
+        }
+
+        $response = trim((string)($input['response'] ?? ''));
+        $responseValues = ['available' => 'Available', 'unavailable' => 'Unavailable'];
+        if (!isset($responseValues[$response])) {
+            respondError('Choose whether you are available for the interview.', 400);
+        }
+
+        $stmt = $pdo->prepare("
+            UPDATE interviews
+            SET availability_response = ?, availability_responded_at = CURRENT_TIMESTAMP
+            WHERE availability_token_hash = ? AND stage = 'First Interview'
+              AND availability_response = 'Pending' AND status = 'Scheduled'
+            RETURNING availability_response
+        ");
+        $stmt->execute([$responseValues[$response], $tokenHash]);
+        $savedResponse = $stmt->fetchColumn();
+        if (!$savedResponse) {
+            respondError('Your response was already recorded or this interview is no longer accepting confirmations.', 409);
+        }
+        respondJSON(['message' => 'Your interview availability has been recorded.', 'response' => $savedResponse]);
+    }
+
     if ($route === 'interviews' && $requestMethod === 'GET') {
         $authUser = requireAuth();
         requireRole($authUser, 'admin');
@@ -1514,6 +2232,7 @@ try {
     if ($route === 'interviews' && $requestMethod === 'POST') {
         $authUser = requireAuth();
         requireRole($authUser, 'admin');
+        ensureInterviewAvailabilityColumns($pdo);
 
         $applicantId = (int)($input['applicant_id'] ?? 0);
         $scheduledInput = trim($input['scheduled_at'] ?? '');
@@ -1524,25 +2243,83 @@ try {
             respondError('Candidate, valid interview date and time, and interviewer are required.', 400);
         }
 
-        $stmtApplicant = $pdo->prepare("SELECT a.id, a.name, a.position, a.email FROM applicants a WHERE a.id = ? AND a.status <> 'Rejected'" . hiddenUnhiredApplicantFilter($authUser));
-        $stmtApplicant->execute([$applicantId]);
-        $applicant = $stmtApplicant->fetch();
-        if (!$applicant) respondError('Applicant not found or is marked as not qualified.', 404);
-        $applicantEmail = trim((string)($applicant['email'] ?? ''));
-        if (!filter_var($applicantEmail, FILTER_VALIDATE_EMAIL)) {
-            respondError('The applicant does not have a valid email address on their application. Update the application email before scheduling.', 400);
-        }
-
         $location = trim($input['location'] ?? '');
         $notes = trim($input['notes'] ?? '');
+        $stage = trim($input['stage'] ?? '');
+        $allowedStages = ['First Interview', 'Final Interview'];
+        if (!in_array($stage, $allowedStages, true)) {
+            respondError('Select a valid interview stage.', 400);
+        }
         $scheduledAtValue = $scheduledAt->format('Y-m-d H:i:s');
+        $confirmationToken = $stage === 'First Interview' ? bin2hex(random_bytes(32)) : null;
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("INSERT INTO interviews (applicant_id, scheduled_at, interviewer, location, notes)
-                VALUES (?, ?, ?, ?, ?) RETURNING id");
-            $stmt->execute([$applicantId, $scheduledAtValue, $interviewer, $location, $notes]);
-            $interviewId = (int)$stmt->fetchColumn();
+            $stmtApplicant = $pdo->prepare("SELECT a.id, a.name, a.position, a.email, a.status FROM applicants a WHERE a.id = ?" . hiddenUnhiredApplicantFilter($authUser) . " FOR UPDATE");
+            $stmtApplicant->execute([$applicantId]);
+            $applicant = $stmtApplicant->fetch();
+            if (!$applicant) {
+                $pdo->rollBack();
+                respondError('Applicant not found.', 404);
+            }
 
+            if ($stage === 'First Interview') {
+                if ($applicant['status'] !== 'Interviewing') {
+                    $pdo->rollBack();
+                    respondError('The applicant must pass Applicant Management screening before scheduling a first interview.', 409);
+                }
+                $existingInterview = $pdo->prepare("SELECT 1 FROM interviews WHERE applicant_id = ? AND stage = 'First Interview' LIMIT 1");
+                $existingInterview->execute([$applicantId]);
+                if ($existingInterview->fetchColumn()) {
+                    $pdo->rollBack();
+                    respondError('A first interview has already been scheduled for this applicant.', 409);
+                }
+            } else {
+                if ($applicant['status'] !== 'Interviewing') {
+                    $pdo->rollBack();
+                    respondError('The applicant must remain active in the interview pipeline before scheduling a Final Interview.', 409);
+                }
+                $firstInterviewPassed = $pdo->prepare("SELECT 1 FROM interviews WHERE applicant_id = ? AND stage = 'First Interview' AND status = 'Completed' LIMIT 1");
+                $firstInterviewPassed->execute([$applicantId]);
+                if (!$firstInterviewPassed->fetchColumn()) {
+                    $pdo->rollBack();
+                    respondError('The applicant must pass the First Interview before scheduling a Final Interview.', 409);
+                }
+                $existingFinalInterview = $pdo->prepare("SELECT 1 FROM interviews WHERE applicant_id = ? AND stage = 'Final Interview' LIMIT 1");
+                $existingFinalInterview->execute([$applicantId]);
+                if ($existingFinalInterview->fetchColumn()) {
+                    $pdo->rollBack();
+                    respondError('A final interview has already been scheduled for this applicant.', 409);
+                }
+            }
+
+            $applicantEmail = trim((string)($applicant['email'] ?? ''));
+            if (!filter_var($applicantEmail, FILTER_VALIDATE_EMAIL)) {
+                $pdo->rollBack();
+                respondError('The applicant does not have a valid email address on their application. Update the application email before scheduling.', 400);
+            }
+
+            $stmt = $pdo->prepare("INSERT INTO interviews (
+                applicant_id, scheduled_at, interviewer, location, notes, stage, availability_token_hash, availability_response
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
+            $stmt->execute([
+                $applicantId,
+                $scheduledAtValue,
+                $interviewer,
+                $location,
+                $notes,
+                $stage,
+                $confirmationToken !== null ? hash('sha256', $confirmationToken) : null,
+                $confirmationToken !== null ? 'Pending' : 'Not Requested'
+            ]);
+            $interviewId = (int)$stmt->fetchColumn();
+        } catch (Throwable $databaseError) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $databaseError;
+        }
+
+        try {
             require_once __DIR__ . '/mailer.php';
             sendInterviewScheduledEmail($applicantEmail, [
                 'applicant_name' => $applicant['name'],
@@ -1551,15 +2328,27 @@ try {
                 'interview_time' => $scheduledAt->format('g:i A'),
                 'interviewer' => $interviewer,
                 'location' => $location,
-                'notes' => $notes
+                'notes' => $notes,
+                'stage' => $stage,
+                'confirmation_url' => $confirmationToken !== null
+                    ? applicantInterviewConfirmationUrl($confirmationToken)
+                    : ''
             ]);
-            $pdo->commit();
         } catch (Throwable $mailError) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             error_log('Interview scheduling or email delivery failed: ' . $mailError->getMessage());
             respondError('The interview could not be scheduled because its notification email was not sent. Check the mail settings and try again.', 503);
+        }
+
+        try {
+            $pdo->commit();
+        } catch (Throwable $databaseError) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $databaseError;
         }
 
         respondJSON([
@@ -1579,7 +2368,7 @@ try {
         $pdo->beginTransaction();
         try {
             $interviewStmt = $pdo->prepare("
-                SELECT i.applicant_id, a.*
+                SELECT i.applicant_id, i.stage AS interview_stage, i.status AS current_interview_status, a.*
                 FROM interviews i
                 JOIN applicants a ON a.id = i.applicant_id
                 WHERE i.id = ?
@@ -1592,30 +2381,52 @@ try {
                 $pdo->rollBack();
                 respondError('Interview not found.', 404);
             }
+            if ($applicant['current_interview_status'] !== 'Scheduled') {
+                $pdo->rollBack();
+                respondError('This interview already has a final status and cannot be changed.', 409);
+            }
 
             if ($status === 'Completed' && $applicant['status'] === 'Rejected') {
                 $pdo->rollBack();
                 respondError('Applicants marked as not qualified cannot be moved to onboarding.', 409);
             }
 
+            $interviewStage = trim((string)($applicant['interview_stage'] ?? 'First Interview'));
+            if ($status === 'Completed' && $interviewStage === 'Final Interview' && $applicant['status'] !== 'Hired') {
+                $firstInterviewPassed = $pdo->prepare("SELECT 1 FROM interviews WHERE applicant_id = ? AND stage = 'First Interview' AND status = 'Completed' LIMIT 1");
+                $firstInterviewPassed->execute([(int)$applicant['applicant_id']]);
+                if (!$firstInterviewPassed->fetchColumn()) {
+                    $pdo->rollBack();
+                    respondError('The applicant must pass the First Interview before completing a Final Interview.', 409);
+                }
+
+                $providedEmail = trim((string)($applicant['email'] ?? ''));
+                if (!filter_var($providedEmail, FILTER_VALIDATE_EMAIL)) {
+                    $pdo->rollBack();
+                    respondError('A valid email address from the application is required to create the employee account.', 400);
+                }
+
+                $existingAccount = $pdo->prepare('SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) UNION ALL SELECT 1 FROM employees WHERE LOWER(email) = LOWER(?) LIMIT 1');
+                $existingAccount->execute([$providedEmail, $providedEmail]);
+                if ($existingAccount->fetchColumn()) {
+                    $pdo->rollBack();
+                    respondError('The email address provided by this applicant is already associated with an account or employee. Resolve the duplicate before hiring.', 409);
+                }
+            }
+
             $stmt = $pdo->prepare('UPDATE interviews SET status = ? WHERE id = ?');
             $stmt->execute([$status, (int)$matches[1]]);
 
             $onboardingResult = null;
-            if ($status === 'Completed' && $applicant['status'] !== 'Hired') {
-                $email = trim((string)($applicant['email'] ?? ''));
-                if ($email === '') {
-                    $slug = strtolower(preg_replace('/[^a-z0-9]+/', '', $applicant['name']));
-                    $baseEmail = ($slug ?: 'employee') . '@company.com';
-                    $email = $baseEmail;
-                    $suffix = 1;
-                    while (true) {
-                        $emailCheck = $pdo->prepare('SELECT 1 FROM employees WHERE LOWER(email) = LOWER(?) UNION ALL SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1');
-                        $emailCheck->execute([$email, $email]);
-                        if (!$emailCheck->fetch()) break;
-                        $email = $suffix++ . '.' . $baseEmail;
-                    }
+            if ($status === 'Completed' && $interviewStage === 'Final Interview' && $applicant['status'] !== 'Hired') {
+                $appName = trim($applicant['name'] ?? '');
+                $nameCheck = checkDuplicateEmployeeName($pdo, $appName);
+                if ($nameCheck) {
+                    $pdo->rollBack();
+                    respondError("Cannot move applicant to onboarding: {$nameCheck}", 409);
                 }
+
+                $email = trim((string)$applicant['email']);
 
                 $markHired = $pdo->prepare("UPDATE applicants SET status = 'Hired', email = ? WHERE id = ?");
                 $markHired->execute([$email, (int)$applicant['applicant_id']]);
@@ -1736,7 +2547,7 @@ try {
 
         respondJSON([
             'message' => $onboardingResult
-                ? 'Interview completed. Applicant moved to onboarding.'
+                ? 'Final Interview passed. Employee record and portal account created.'
                 : 'Interview status updated.',
             'onboarding' => $onboardingResult
         ]);
@@ -1848,45 +2659,12 @@ try {
 
         if (isHrDashboardUser($authUser)) {
             $visibleEmployeeFilter = isRestrictedHrAccount($authUser) ? " AND COALESCE(e.status, '') <> 'Unhired'" : '';
-            $pdo->exec("
-                INSERT INTO onboarding_tasks (employee_id, task, status, due_date)
-                SELECT e.id, 'Health Card Picture', 'Pending', CURRENT_DATE
-                FROM employees e
-                WHERE e.status = 'Onboarding'
-                  AND EXISTS (
-                      SELECT 1 FROM onboarding_tasks existing_task
-                      WHERE existing_task.employee_id = e.id
-                  )
-                  AND NOT EXISTS (
-                      SELECT 1 FROM onboarding_tasks health_card_task
-                      WHERE health_card_task.employee_id = e.id
-                        AND LOWER(BTRIM(health_card_task.task)) = LOWER('Health Card Picture')
-                  )
-                  " . ($visibleEmployeeFilter !== '' ? "AND COALESCE(e.status, '') <> 'Unhired'" : '') . "
-            ");
-            $pdo->exec("
-                UPDATE onboarding_tasks AS ot
-                SET status = 'Completed'
-                FROM employees AS e
-                WHERE ot.employee_id = e.id
-                  AND LOWER(ot.task) = LOWER('Contract Signed')
-                  AND ot.status <> 'Completed'
-                  AND NULLIF(e.contract_signed_photo_path, '') IS NOT NULL
-                  " . ($visibleEmployeeFilter !== '' ? "AND COALESCE(e.status, '') <> 'Unhired'" : '') . "
-            ");
-            $pdo->exec("
-                UPDATE onboarding_tasks AS ot
-                SET status = 'Completed'
-                FROM employees AS e
-                WHERE ot.employee_id = e.id
-                  AND LOWER(BTRIM(ot.task)) = LOWER('Health Card Picture')
-                  AND ot.status <> 'Completed'
-                  AND NULLIF(e.health_card_photo_path, '') IS NOT NULL
-                  " . ($visibleEmployeeFilter !== '' ? "AND COALESCE(e.status, '') <> 'Unhired'" : '') . "
-            ");
+            synchronizeExistingOnboardings($pdo, $DEFAULT_ONBOARDING_TASKS);
+            synchronizeOnboardingDocumentStatuses($pdo);
             $stmt = $pdo->query("
                 SELECT ot.*, e.name AS emp_name, e.employee_id AS emp_code, e.department AS emp_department, e.role AS emp_role,
-                       e.contract_signed_photo_path, e.health_card_photo_path
+                       e.contract_signed_photo_path, e.health_card_photo_path, e.nbi_photo_path, e.sss_photo_path,
+                       e.pag_ibig_photo_path, e.psa_photo_path, e.medical_document_path
                 FROM onboarding_tasks ot
                 JOIN employees e ON ot.employee_id = e.id
                 WHERE ot.task NOT IN (
@@ -1957,6 +2735,8 @@ try {
                 } else {
                     startOnboardingChecklist($pdo, $empRow['id'], $DEFAULT_ONBOARDING_TASKS);
                 }
+                $employeeDbId = $empRow ? (int)$empRow['id'] : (int)$empDbId;
+                synchronizeOnboardingDocumentStatuses($pdo, $employeeDbId);
 
                 $stmtTasks = $pdo->prepare("
                     SELECT ot.*, e.name AS emp_name, e.employee_id AS emp_code
@@ -1983,6 +2763,122 @@ try {
                 respondJSON(['scope' => 'employee', 'checklist' => [], 'total' => 0, 'completed' => 0, 'progress' => 0]);
             }
         }
+    }
+
+    if (preg_match('#^documents/onboarding/(medical-document|contract-signed|health-card|nbi-document|sss-document-picture|pag-ibig-document-picture|psa-picture)$#', $route, $matches) && $requestMethod === 'POST') {
+        $authUser = requireAuth();
+        ensureContractSignedPhotoColumn($pdo);
+
+        $documentTypes = [
+            'medical-document' => ['task' => 'Medical Document', 'column' => 'medical_document_path', 'prefix' => 'medical-document'],
+            'contract-signed' => ['task' => 'Contract Signed', 'column' => 'contract_signed_photo_path', 'prefix' => 'contract'],
+            'health-card' => ['task' => 'Health Card', 'column' => 'health_card_photo_path', 'prefix' => 'health-card'],
+            'nbi-document' => ['task' => 'NBI Document', 'column' => 'nbi_photo_path', 'prefix' => 'nbi'],
+            'sss-document-picture' => ['task' => 'SSS Document Picture', 'column' => 'sss_photo_path', 'prefix' => 'sss'],
+            'pag-ibig-document-picture' => ['task' => 'Pag-IBIG Document Picture', 'column' => 'pag_ibig_photo_path', 'prefix' => 'pag-ibig'],
+            'psa-picture' => ['task' => 'PSA Picture', 'column' => 'psa_photo_path', 'prefix' => 'psa']
+        ];
+        $document = $documentTypes[$matches[1]];
+
+        $employeeStmt = $pdo->prepare("
+            SELECT * FROM employees
+            WHERE (NULLIF(?, '') IS NOT NULL AND employee_id = ?)
+               OR LOWER(email) = LOWER(?)
+            ORDER BY CASE WHEN employee_id = ? THEN 0 ELSE 1 END
+            LIMIT 1
+        ");
+        $employeeCode = (string)($authUser['employee_id'] ?? '');
+        $employeeStmt->execute([$employeeCode, $employeeCode, (string)($authUser['email'] ?? ''), $employeeCode]);
+        $employee = $employeeStmt->fetch();
+        if (!$employee) respondError('Your employee profile is not linked to this account.', 404);
+
+        startOnboardingChecklist($pdo, (int)$employee['id'], $DEFAULT_ONBOARDING_TASKS);
+        $taskStmt = $pdo->prepare("
+            SELECT id FROM onboarding_tasks
+            WHERE employee_id = ?
+              AND LOWER(BTRIM(task)) = LOWER(?)
+            ORDER BY id
+            LIMIT 1
+        ");
+        $taskStmt->execute([(int)$employee['id'], $document['task']]);
+        $taskId = $taskStmt->fetchColumn();
+        if (!$taskId) respondError('This document is not part of your onboarding checklist.', 404);
+
+        if (empty($_FILES['file']) || !isset($_FILES['file']['tmp_name']) || $_FILES['file']['tmp_name'] === '') {
+            respondError('A document file is required.', 400);
+        }
+        $uploadedFile = $_FILES['file'];
+        if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
+            respondError('The document could not be processed. Please try another file.', 400);
+        }
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($uploadedFile['tmp_name']);
+        $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+        if (in_array($matches[1], ['sss-document-picture', 'pag-ibig-document-picture'], true)) {
+            $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        }
+        if (!isset($allowedTypes[$mimeType])) {
+            respondError(in_array($matches[1], ['sss-document-picture', 'pag-ibig-document-picture'], true)
+                ? 'Only valid JPG, PNG, and WebP pictures are accepted.'
+                : 'Only valid JPG, PNG, WebP, and PDF documents are accepted.', 415);
+        }
+        $isImage = in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true);
+        $maxFileSize = ($isImage ? 20 : 5) * 1024 * 1024;
+        if ($uploadedFile['size'] > $maxFileSize) {
+            respondError($isImage ? 'The image must be 20 MB or smaller.' : 'The document must be 5 MB or smaller.', 400);
+        }
+        if ($mimeType !== 'application/pdf' && !getimagesize($uploadedFile['tmp_name'])) {
+            respondError('The uploaded image is invalid.', 415);
+        }
+
+        $photoDirectory = __DIR__ . '/applicant-id-photos';
+        if (!is_dir($photoDirectory) && !mkdir($photoDirectory, 0700, true) && !is_dir($photoDirectory)) {
+            respondError('Unable to save the document.', 500);
+        }
+
+        $filename = 'employee-' . (int)$employee['id'] . '-' . $document['prefix'] . '-' . bin2hex(random_bytes(12)) . '.' . $allowedTypes[$mimeType];
+        $targetPath = $photoDirectory . '/' . $filename;
+        if (!move_uploaded_file($uploadedFile['tmp_name'], $targetPath)) {
+            respondError('Unable to save the document.', 500);
+        }
+        chmod($targetPath, 0600);
+        if (!employeeDocumentFileExists($filename)) {
+            @unlink($targetPath);
+            respondError('The uploaded document could not be verified after saving.', 500);
+        }
+
+        $previousDocument = $employee[$document['column']] ?? '';
+        try {
+            $pdo->beginTransaction();
+            $pdo->prepare("UPDATE employees SET {$document['column']} = ? WHERE id = ?")->execute([$filename, (int)$employee['id']]);
+            $pdo->prepare("UPDATE onboarding_tasks SET status = 'Completed' WHERE id = ?")->execute([(int)$taskId]);
+            $remainingTasks = $pdo->prepare("SELECT COUNT(*) FROM onboarding_tasks WHERE employee_id = ? AND status <> 'Completed'");
+            $remainingTasks->execute([(int)$employee['id']]);
+            if ((int)$remainingTasks->fetchColumn() === 0) {
+                $pdo->prepare("UPDATE employees SET status = 'Active' WHERE id = ? AND status = 'Onboarding'")->execute([(int)$employee['id']]);
+            }
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            @unlink($targetPath);
+            throw $error;
+        }
+
+        if ($previousDocument !== '') {
+            $oldPath = $photoDirectory . '/' . basename($previousDocument);
+            $references = $pdo->prepare("SELECT 1 FROM employees WHERE {$document['column']} = ? LIMIT 1");
+            $references->execute([$previousDocument]);
+            if (!$references->fetchColumn() && is_file($oldPath)) {
+                @unlink($oldPath);
+            }
+        }
+
+        respondJSON([
+            'message' => $document['task'] . ' uploaded and saved to your Employee Profile.',
+            'photo_path' => $filename,
+            'task_id' => (int)$taskId
+        ]);
     }
 
     if (preg_match('#^onboarding/employees/([^/]+)/start$#', $route, $matches) && $requestMethod === 'POST') {
@@ -2058,8 +2954,8 @@ try {
         if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
             respondError('The signed contract picture could not be processed. Please try another file.', 400);
         }
-        if ($uploadedFile['size'] > 5 * 1024 * 1024) {
-            respondError('The signed contract picture must be 5 MB or smaller.', 400);
+        if ($uploadedFile['size'] > 20 * 1024 * 1024) {
+            respondError('The signed contract picture must be 20 MB or smaller.', 400);
         }
 
         $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($uploadedFile['tmp_name']);
@@ -2148,8 +3044,8 @@ try {
         if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
             respondError('The health card picture could not be processed. Please try another file.', 400);
         }
-        if ($uploadedFile['size'] > 5 * 1024 * 1024) {
-            respondError('The health card picture must be 5 MB or smaller.', 400);
+        if ($uploadedFile['size'] > 20 * 1024 * 1024) {
+            respondError('The health card picture must be 20 MB or smaller.', 400);
         }
 
         $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($uploadedFile['tmp_name']);
@@ -2216,13 +3112,206 @@ try {
         ]);
     }
 
+    if (preg_match('#^onboarding/(\d+)/nbi-photo$#', $route, $matches) && $requestMethod === 'POST') {
+        $authUser = requireAuth();
+        requireRole($authUser, 'admin');
+        $taskId = (int)$matches[1];
+
+        $taskSql = "
+            SELECT ot.id AS task_id, ot.employee_id, e.status AS employee_status, e.nbi_photo_path
+            FROM onboarding_tasks ot
+            JOIN employees e ON e.id = ot.employee_id
+            WHERE ot.id = ?
+              AND LOWER(BTRIM(ot.task)) = LOWER('NBI Document Picture')
+        ";
+        if (isRestrictedHrAccount($authUser)) {
+            $taskSql .= " AND COALESCE(e.status, '') <> 'Unhired'";
+        }
+        $taskStmt = $pdo->prepare($taskSql);
+        $taskStmt->execute([$taskId]);
+        $taskRow = $taskStmt->fetch();
+        if (!$taskRow) respondError('NBI Document Picture onboarding task not found.', 404);
+
+        if (empty($_FILES['file']) || !isset($_FILES['file']['tmp_name']) || $_FILES['file']['tmp_name'] === '') {
+            respondError('An NBI document picture file is required.', 400);
+        }
+        $uploadedFile = $_FILES['file'];
+        if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
+            respondError('The NBI document picture could not be processed. Please try another file.', 400);
+        }
+        if ($uploadedFile['size'] > 20 * 1024 * 1024) {
+            respondError('The NBI document picture must be 20 MB or smaller.', 400);
+        }
+
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($uploadedFile['tmp_name']);
+        $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        if (!isset($allowedTypes[$mimeType]) || !getimagesize($uploadedFile['tmp_name'])) {
+            respondError('Only valid JPG, PNG, and WebP NBI document pictures are accepted.', 415);
+        }
+
+        $photoDirectory = __DIR__ . '/applicant-id-photos';
+        if (!is_dir($photoDirectory) && !mkdir($photoDirectory, 0700, true) && !is_dir($photoDirectory)) {
+            respondError('Unable to save the NBI document picture.', 500);
+        }
+
+        $employeeId = (int)$taskRow['employee_id'];
+        $filename = 'employee-' . $employeeId . '-nbi-' . bin2hex(random_bytes(12)) . '.' . $allowedTypes[$mimeType];
+        $targetPath = $photoDirectory . '/' . $filename;
+        if (!move_uploaded_file($uploadedFile['tmp_name'], $targetPath)) {
+            respondError('Unable to save the NBI document picture.', 500);
+        }
+        chmod($targetPath, 0600);
+
+        try {
+            $pdo->beginTransaction();
+            $updateEmployee = $pdo->prepare('UPDATE employees SET nbi_photo_path = ? WHERE id = ?');
+            $updateEmployee->execute([$filename, $employeeId]);
+            if ($updateEmployee->rowCount() !== 1) {
+                throw new RuntimeException('Employee NBI document picture was not updated.');
+            }
+
+            $pdo->prepare("UPDATE onboarding_tasks SET status = 'Completed' WHERE id = ?")->execute([$taskId]);
+            $remainingTasks = $pdo->prepare("SELECT COUNT(*) FROM onboarding_tasks WHERE employee_id = ? AND status <> 'Completed'");
+            $remainingTasks->execute([$employeeId]);
+            if ((int)$remainingTasks->fetchColumn() === 0) {
+                $pdo->prepare("UPDATE employees SET status = 'Active' WHERE id = ? AND status = 'Onboarding'")->execute([$employeeId]);
+            }
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            @unlink($targetPath);
+            throw $error;
+        }
+
+        if (!empty($taskRow['nbi_photo_path'])) {
+            $existingPath = $photoDirectory . '/' . basename($taskRow['nbi_photo_path']);
+            $existingReference = $pdo->prepare("
+                SELECT 1 FROM applicants WHERE nbi_photo_path = ?
+                UNION ALL
+                SELECT 1 FROM employees WHERE nbi_photo_path = ?
+                LIMIT 1
+            ");
+            $existingReference->execute([$taskRow['nbi_photo_path'], $taskRow['nbi_photo_path']]);
+            if (!$existingReference->fetchColumn() && is_file($existingPath)) {
+                @unlink($existingPath);
+            }
+        }
+
+        respondJSON([
+            'message' => 'NBI document picture uploaded and saved to the employee profile.',
+            'photo_path' => $filename,
+            'employee_id' => $employeeId,
+            'task_id' => $taskId
+        ]);
+    }
+
+    if (preg_match('#^onboarding/(\d+)/psa-photo$#', $route, $matches) && $requestMethod === 'POST') {
+        $authUser = requireAuth();
+        requireRole($authUser, 'admin');
+        $taskId = (int)$matches[1];
+
+        $taskSql = "
+            SELECT ot.id AS task_id, ot.employee_id, e.status AS employee_status, e.psa_photo_path
+            FROM onboarding_tasks ot
+            JOIN employees e ON e.id = ot.employee_id
+            WHERE ot.id = ?
+              AND LOWER(BTRIM(ot.task)) = LOWER('PSA Picture')
+        ";
+        if (isRestrictedHrAccount($authUser)) {
+            $taskSql .= " AND COALESCE(e.status, '') <> 'Unhired'";
+        }
+        $taskStmt = $pdo->prepare($taskSql);
+        $taskStmt->execute([$taskId]);
+        $taskRow = $taskStmt->fetch();
+        if (!$taskRow) respondError('PSA Picture onboarding task not found.', 404);
+
+        if (empty($_FILES['file']) || !isset($_FILES['file']['tmp_name']) || $_FILES['file']['tmp_name'] === '') {
+            respondError('A PSA picture file is required.', 400);
+        }
+        $uploadedFile = $_FILES['file'];
+        if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
+            respondError('The PSA picture could not be processed. Please try another file.', 400);
+        }
+        if ($uploadedFile['size'] > 20 * 1024 * 1024) {
+            respondError('The PSA picture must be 20 MB or smaller.', 400);
+        }
+
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($uploadedFile['tmp_name']);
+        $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        if (!isset($allowedTypes[$mimeType]) || !getimagesize($uploadedFile['tmp_name'])) {
+            respondError('Only valid JPG, PNG, and WebP PSA pictures are accepted.', 415);
+        }
+
+        $photoDirectory = __DIR__ . '/applicant-id-photos';
+        if (!is_dir($photoDirectory) && !mkdir($photoDirectory, 0700, true) && !is_dir($photoDirectory)) {
+            respondError('Unable to save the PSA picture.', 500);
+        }
+
+        $employeeId = (int)$taskRow['employee_id'];
+        $filename = 'employee-' . $employeeId . '-psa-' . bin2hex(random_bytes(12)) . '.' . $allowedTypes[$mimeType];
+        $targetPath = $photoDirectory . '/' . $filename;
+        if (!move_uploaded_file($uploadedFile['tmp_name'], $targetPath)) {
+            respondError('Unable to save the PSA picture.', 500);
+        }
+        chmod($targetPath, 0600);
+
+        try {
+            $pdo->beginTransaction();
+            $updateEmployee = $pdo->prepare('UPDATE employees SET psa_photo_path = ? WHERE id = ?');
+            $updateEmployee->execute([$filename, $employeeId]);
+            if ($updateEmployee->rowCount() !== 1) {
+                throw new RuntimeException('Employee PSA picture was not updated.');
+            }
+
+            $pdo->prepare("UPDATE onboarding_tasks SET status = 'Completed' WHERE id = ?")->execute([$taskId]);
+            $remainingTasks = $pdo->prepare("SELECT COUNT(*) FROM onboarding_tasks WHERE employee_id = ? AND status <> 'Completed'");
+            $remainingTasks->execute([$employeeId]);
+            if ((int)$remainingTasks->fetchColumn() === 0) {
+                $pdo->prepare("UPDATE employees SET status = 'Active' WHERE id = ? AND status = 'Onboarding'")->execute([$employeeId]);
+            }
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            @unlink($targetPath);
+            throw $error;
+        }
+
+        if (!empty($taskRow['psa_photo_path'])) {
+            $existingPath = $photoDirectory . '/' . basename($taskRow['psa_photo_path']);
+            $existingReference = $pdo->prepare("
+                SELECT 1 FROM applicants WHERE psa_photo_path = ?
+                UNION ALL
+                SELECT 1 FROM employees WHERE psa_photo_path = ?
+                LIMIT 1
+            ");
+            $existingReference->execute([$taskRow['psa_photo_path'], $taskRow['psa_photo_path']]);
+            if (!$existingReference->fetchColumn() && is_file($existingPath)) {
+                @unlink($existingPath);
+            }
+        }
+
+        respondJSON([
+            'message' => 'PSA picture uploaded and saved to the employee profile.',
+            'photo_path' => $filename,
+            'employee_id' => $employeeId,
+            'task_id' => $taskId
+        ]);
+    }
+
     if (preg_match('#^onboarding/(\d+)$#', $route, $matches) && $requestMethod === 'PUT') {
         $authUser = requireAuth();
         requireRole($authUser, 'admin');
+        ensureContractSignedPhotoColumn($pdo);
         $id = (int)$matches[1];
 
         $taskSql = "
-            SELECT ot.*, e.status AS employee_status
+            SELECT ot.*, e.status AS employee_status,
+                   e.medical_document_path, e.contract_signed_photo_path, e.health_card_photo_path,
+                   e.nbi_photo_path, e.sss_photo_path, e.pag_ibig_photo_path, e.psa_photo_path
             FROM onboarding_tasks ot
             JOIN employees e ON e.id = ot.employee_id
             WHERE ot.id = ?
@@ -2238,6 +3327,23 @@ try {
         $task = $input['task'] ?? $taskRow['task'];
         $status = $input['status'] ?? $taskRow['status'];
         $dueDate = $input['due_date'] ?? $taskRow['due_date'];
+        $documentTaskColumns = [
+            'medical document' => 'medical_document_path',
+            'contract signed' => 'contract_signed_photo_path',
+            'health card' => 'health_card_photo_path',
+            'health card picture' => 'health_card_photo_path',
+            'nbi document' => 'nbi_photo_path',
+            'nbi document picture' => 'nbi_photo_path',
+            'sss document picture' => 'sss_photo_path',
+            'pag-ibig document picture' => 'pag_ibig_photo_path',
+            'psa picture' => 'psa_photo_path'
+        ];
+        $documentColumn = $documentTaskColumns[strtolower(trim($taskRow['task']))]
+            ?? $documentTaskColumns[strtolower(trim((string)$task))]
+            ?? null;
+        if ($status === 'Completed' && $documentColumn && !employeeDocumentFileExists($taskRow[$documentColumn])) {
+            respondError('This document task is completed automatically after the employee uploads the document from User Account.', 409);
+        }
 
         $stmt = $pdo->prepare("UPDATE onboarding_tasks SET task = ?, status = ?, due_date = ? WHERE id = ?");
         $stmt->execute([$task, $status, $dueDate, $id]);
@@ -2368,7 +3474,8 @@ try {
     // --------------------------------------------------------
     if ($route === 'users/profile' && $requestMethod === 'GET') {
         $authUser = requireAuth();
-        $stmt = $pdo->prepare("SELECT u.id, u.email, u.role, u.name, u.position, u.department, u.employee_id, e.phone, e.address, e.emergency_contact, e.bank_name, e.bank_account, e.tin FROM users u LEFT JOIN employees e ON (e.employee_id = u.employee_id OR LOWER(e.email) = LOWER(u.email)) WHERE u.id = ?");
+        ensureContractSignedPhotoColumn($pdo);
+        $stmt = $pdo->prepare("SELECT u.id, u.email, u.role, u.name, u.position, u.department, u.employee_id, e.phone, e.address, e.emergency_contact, e.bank_name, e.bank_account, e.tin, e.contract_signed_photo_path, e.health_card_photo_path, e.nbi_photo_path, e.sss_photo_path, e.pag_ibig_photo_path, e.psa_photo_path, e.medical_document_path FROM users u LEFT JOIN employees e ON (e.employee_id = u.employee_id OR LOWER(e.email) = LOWER(u.email)) WHERE u.id = ?");
         $stmt->execute([$authUser['id']]);
         respondJSON($stmt->fetch() ?: $authUser);
     }
@@ -2526,6 +3633,78 @@ try {
         respondJSON($stmt->fetchAll());
     }
 
+    if ($route === 'documents/request' && $requestMethod === 'POST') {
+        $authUser = requireAuth();
+        $documentType = trim((string)($input['doc_type'] ?? ''));
+        $title = trim((string)($input['title'] ?? ''));
+        $description = trim((string)($input['description'] ?? ''));
+        if ($documentType === '' || strlen($documentType) > 100) {
+            respondError('A document type of no more than 100 characters is required.', 400);
+        }
+        if ($title === '') $title = $documentType;
+        if (strlen($title) > 255) {
+            respondError('The document request title must not exceed 255 characters.', 400);
+        }
+
+        $stmt = $pdo->prepare("
+            INSERT INTO employee_documents (user_id, employee_id, doc_type, title, description, status)
+            VALUES (?, ?, ?, ?, ?, 'Requested')
+            RETURNING *
+        ");
+        $stmt->execute([
+            (int)$authUser['id'],
+            trim((string)($authUser['employee_id'] ?? '')),
+            $documentType,
+            $title,
+            $description
+        ]);
+        respondJSON(['message' => 'Document requested successfully.', 'document' => $stmt->fetch()], 201);
+    }
+
+    if ($route === 'documents/all' && $requestMethod === 'GET') {
+        $authUser = requireAuth();
+        requireRole($authUser, 'admin');
+        $hiddenEmployeeUserFilter = isRestrictedHrAccount($authUser) ? "
+            AND NOT EXISTS (
+                SELECT 1
+                FROM employees hidden_employee
+                WHERE hidden_employee.status = 'Unhired'
+                  AND (
+                      (NULLIF(u.employee_id, '') IS NOT NULL AND hidden_employee.employee_id = u.employee_id)
+                      OR LOWER(hidden_employee.email) = LOWER(u.email)
+                  )
+            )
+        " : '';
+        $stmt = $pdo->query("
+            SELECT ed.*, u.name AS employee_name, u.department, u.email
+            FROM employee_documents ed
+            JOIN users u ON u.id = ed.user_id
+            WHERE COALESCE(ed.status, '') <> 'Available'
+            {$hiddenEmployeeUserFilter}
+            ORDER BY ed.created_at DESC
+        ");
+        respondJSON($stmt->fetchAll());
+    }
+
+    if (preg_match('#^documents/(\d+)/status$#', $route, $matches) && $requestMethod === 'PUT') {
+        $authUser = requireAuth();
+        requireRole($authUser, 'admin');
+        $status = trim((string)($input['status'] ?? ''));
+        if (!in_array($status, ['Issued', 'Rejected'], true)) {
+            respondError('Document request status must be Issued or Rejected.', 400);
+        }
+        $stmt = $pdo->prepare("
+            UPDATE employee_documents
+            SET status = ?
+            WHERE id = ? AND status = 'Requested'
+            RETURNING id, status
+        ");
+        $stmt->execute([$status, (int)$matches[1]]);
+        $documentRequest = $stmt->fetch();
+        if (!$documentRequest) respondError('Pending document request not found.', 404);
+        respondJSON(['message' => 'Document request ' . strtolower($status) . ' successfully.', 'document' => $documentRequest]);
+    }
+
     if ($route === 'documents/coe' && $requestMethod === 'GET') {
         $authUser = requireAuth();
         $department = trim((string)($authUser['department'] ?? ''));
@@ -2589,8 +3768,12 @@ try {
         respondError('Recent activities are not set up in this database. Back up the database, run the latest database-migrations.sql, then try again.', 503);
     }
     if ($e instanceof PDOException && $e->getCode() === '23505'
-        && strpos((string)($e->errorInfo[2] ?? ''), 'DUPLICATE_PERSON_NAME') !== false) {
-        respondError('A person with this full name already exists in Employee or Applicant records.', 409);
+        && (strpos((string)($e->errorInfo[2] ?? ''), 'DUPLICATE_PERSON_NAME') !== false
+            || strpos((string)($e->errorInfo[2] ?? ''), 'employees_name_unique') !== false
+            || strpos((string)($e->errorInfo[2] ?? ''), 'users_name_unique') !== false
+            || strpos((string)($e->errorInfo[2] ?? ''), 'employees_normalized_name_idx') !== false
+            || strpos((string)($e->errorInfo[2] ?? ''), 'users_normalized_name_idx') !== false)) {
+        respondError('An employee with this name already exists in the system. Duplicate employee names are not allowed across any module.', 409);
     }
     if ($e instanceof PDOException && $e->getCode() === '23514' && preg_match('#^employees/\d+/status$#', $route) === 1) {
         $databaseMessage = (string)($e->errorInfo[2] ?? $e->getMessage());

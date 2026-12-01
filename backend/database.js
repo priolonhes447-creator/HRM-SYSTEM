@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS employees (
       middle_name TEXT DEFAULT '',
       comments TEXT DEFAULT '',
       certificate_received_at TEXT DEFAULT NULL,
+      medical_document_path TEXT DEFAULT '',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -172,6 +173,7 @@ addColumnIfMissing('phone', 'TEXT', "''");
   addColumnIfMissing('middle_name', 'TEXT', "''");
   addColumnIfMissing('comments', 'TEXT', "''");
   addColumnIfMissing('certificate_received_at', 'TEXT', 'NULL');
+  addColumnIfMissing('medical_document_path', 'TEXT', "''");
   addColumnIfMissing('bank_name', 'TEXT', "''");
   addColumnIfMissing('bank_account', 'TEXT', "''");
 
@@ -735,15 +737,66 @@ function addApplicant(app) {
 
 // Default onboarding checklist (generated for every new hire)
 const DEFAULT_ONBOARDING_TASKS = [
-  { task: 'Contract Signed', dueOffset: 0 },
-  { task: 'Email & Account Created', dueOffset: 0 },
-  { task: 'IT Assets Assigned (Laptop, Peripherals)', dueOffset: 1 },
-  { task: 'Company ID / Access Badge Issued', dueOffset: 2 },
-  { task: 'Orientation & Company Policy Review', dueOffset: 3 },
-  { task: 'Department Introductions & Buddy Assigned', dueOffset: 4 },
-  { task: 'Role-Specific Training', dueOffset: 7 },
-  { task: 'Complete Required Initial Training', dueOffset: 30 }
+  { task: 'Medical Document', dueOffset: 21 },
+  { task: 'Contract Signed', dueOffset: 5 },
+  { task: 'Health Card', dueOffset: 30 },
+  { task: 'NBI Document', dueOffset: 21 },
+  { task: 'PSA Picture', dueOffset: 21 },
+  { task: 'Orientation & Company Policy Review', dueOffset: 14 },
+  { task: 'Role-Specific Training', dueOffset: 28 },
+  { task: 'Complete Required Initial Training', dueOffset: 21 }
 ];
+
+function reconcileOnboardingTasks(employeeId) {
+  const sync = db.transaction(() => {
+    const tasks = db.prepare(
+      'SELECT id, task FROM onboarding_tasks WHERE employee_id = ? ORDER BY created_at, id'
+    ).all(employeeId);
+    if (tasks.length === 0) return;
+
+    const aliases = new Map([
+      ['health card picture', 'Health Card'],
+      ['nbi document picture', 'NBI Document'],
+      ['medical document picture', 'Medical Document'],
+      ['30-day check-in & feedback session', 'Complete Required Initial Training']
+    ]);
+    const existingByName = new Map();
+    tasks.forEach(task => {
+      const name = aliases.get(task.task.trim().toLowerCase()) || task.task;
+      existingByName.set(name.toLowerCase(), task);
+    });
+    if (!DEFAULT_ONBOARDING_TASKS.some(task => existingByName.has(task.task.toLowerCase()))) return;
+
+    const startDate = db.prepare(
+      'SELECT MIN(date(created_at)) AS start_date FROM onboarding_tasks WHERE employee_id = ?'
+    ).get(employeeId).start_date;
+    const update = db.prepare(
+      "UPDATE onboarding_tasks SET task = ?, due_date = date(?, '+' || ? || ' days') WHERE id = ?"
+    );
+    const insert = db.prepare(
+      "INSERT INTO onboarding_tasks (employee_id, task, status, due_date) VALUES (?, ?, 'Pending', date(?, '+' || ? || ' days'))"
+    );
+    DEFAULT_ONBOARDING_TASKS.forEach(task => {
+      const existing = existingByName.get(task.task.toLowerCase());
+      if (existing) {
+        update.run(task.task, startDate, task.dueOffset, existing.id);
+      } else {
+        insert.run(employeeId, task.task, startDate, task.dueOffset);
+      }
+    });
+    db.prepare(`
+      DELETE FROM onboarding_tasks
+      WHERE employee_id = ?
+        AND task IN (
+          'Email & Account Created',
+          'IT Assets Assigned (Laptop, Peripherals)',
+          'Company ID / Access Badge Issued',
+          'Department Introductions & Buddy Assigned'
+        )
+    `).run(employeeId);
+  });
+  sync();
+}
 
 // Start a standard onboarding checklist for an employee (by employees.id)
 function startOnboarding(employeeId) {
@@ -753,6 +806,7 @@ function startOnboarding(employeeId) {
   // Skip if this employee already has tasks
   const existing = db.prepare('SELECT COUNT(*) as count FROM onboarding_tasks WHERE employee_id = ?').get(employeeId).count;
   if (existing > 0) {
+    reconcileOnboardingTasks(employeeId);
     return { already_started: true, employee: emp };
   }
 
@@ -774,6 +828,8 @@ function startOnboarding(employeeId) {
 
 // All onboarding tasks joined with employee info (admin view)
 function getAllOnboarding() {
+  const employeeIds = db.prepare('SELECT DISTINCT employee_id FROM onboarding_tasks').all();
+  employeeIds.forEach(row => reconcileOnboardingTasks(row.employee_id));
   return db.prepare(
     `SELECT ot.*, e.name AS emp_name, e.employee_id AS emp_code, e.department AS emp_department, e.role AS emp_role
      FROM onboarding_tasks ot

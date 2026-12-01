@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HRMS Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Using FontAwesome for Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script>
@@ -19,7 +19,7 @@ try {
 
 <style>
 /* ================= GLOBAL STYLES ================= */
-*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }
 
 :root{
     --primary:#2F80ED;
@@ -31,6 +31,7 @@ try {
     --card:#FFFFFF;
     --text:#1F2937;
     --text-muted:#6B7280;
+    --text-secondary:#6B7280;
     --border:#EEF2F7;
     --surface-muted:#F8FAFC;
     --surface-hover:#F1F5F9;
@@ -205,6 +206,44 @@ header{
 /* Header actions: notification bell + profile dropdown */
 .header-actions { display: flex; align-items: center; gap: 12px; }
 
+.module-employee-search {
+    flex: 0 1 300px;
+    min-width: 190px;
+}
+
+.module-employee-search-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+.module-employee-search-control:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47, 128, 237, .15);
+}
+
+.module-employee-search-control input {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.module-employee-search-control input:focus { box-shadow: none; }
+.module-employee-search-control input::placeholder { color: var(--text-muted); }
+.module-search-empty { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; }
+.module-search-empty[hidden] { display: none; }
+
 .notification-bell {
     position: relative;
     display: flex;
@@ -280,7 +319,7 @@ header{
 }
 
 .notification-panel-header strong {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     color: var(--text);
 }
@@ -599,6 +638,10 @@ html[data-theme="dark"] .notification-item-icon { background: #1D2F2F; color: #8
 .page-container { padding: 30px; }
 .section { display: none; animation: fadeIn 0.3s ease; }
 .section.active { display: block; }
+#employee-requests[hidden],
+#job-website[hidden],
+#admin-employee-requests-module-link[hidden],
+#admin-job-website-module-link[hidden],
 #unhired-employees[hidden],
 #admin-unhired-module-link[hidden] { display: none !important; }
 #sidebarNav [hidden],
@@ -656,12 +699,12 @@ tr:hover { background: #f9fafb; }
 .status-pending { background: #FEF3C7; color: #92400E; }
 .status-rejected { background: #FEE2E2; color: #991B1B; }
 .status-neutral { background: #E5E7EB; color: #374151; }
-.employee-certification-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
 
 /* ================= FORMS ================= */
 .form-group { margin-bottom: 15px; }
 .form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; }
-.form-control { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-family: 'Inter', sans-serif; }
+.form-control { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-family: 'Poppins', sans-serif; }
 .form-control:focus { border-color: var(--primary); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
@@ -772,6 +815,10 @@ html[data-theme="dark"] .theme-option-icon { background: var(--surface-hover); }
 html[data-theme="dark"] .theme-option input:checked + .theme-option-icon { background: #203A5B; color: #9BC6FF; }
 html[data-theme="dark"] .settings-heading-icon { background: #1A2C43; color: #9BC6FF; }
 html[data-theme="dark"] .candidate-photo-frame { background: var(--surface-muted); color: var(--text-muted); }
+html[data-theme="dark"] .resume-screening-notice { border-color: #28466B; background: #172B43; color: #BFDBFE; }
+html[data-theme="dark"] .resume-screening-position li { color: var(--text-muted); }
+html[data-theme="dark"] .resume-screening-position li.evidence-missing { color: #FDBA74; }
+html[data-theme="dark"] .resume-screening-position li.evidence-found { color: #86EFAC; }
 html[data-theme="dark"] .sidebar-collapse-toggle { background: var(--surface-muted); border-color: var(--border); color: var(--text-muted); }
 html[data-theme="dark"] .notification-bell { background: var(--surface-muted); border-color: var(--border); color: var(--text); }
 html[data-theme="dark"] .notification-bell:hover { background: var(--surface-hover); border-color: var(--primary); color: var(--primary); }
@@ -854,8 +901,8 @@ html[data-theme="dark"] .notification-badge { box-shadow: 0 0 0 2px var(--card);
     height: 38px;
     border: 3px solid var(--card);
     border-radius: 50%;
-    background: #EAF4F1;
-    color: #075E59;
+    background: #EFF6FF;
+    color: var(--primary);
     font-size: 11px;
     font-weight: 700;
 }
@@ -939,6 +986,18 @@ html[data-theme="dark"] .recent-activities-refresh:hover { background: var(--sur
 .interview-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .interview-form-grid .form-group.full-width{grid-column:1/-1}
 .interview-status-cell{min-width:150px}
+.resume-screening-notice{margin:0 0 18px;padding:14px 16px;border:1px solid #BFDBFE;border-radius:8px;background:#EFF6FF;color:#1E3A8A;font-size:13px;line-height:1.55}
+.resume-screening-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.resume-screening-badge.qualified{background:#DCFCE7;color:#166534}
+.resume-screening-badge.not-qualified{background:#FEE2E2;color:#991B1B}
+.resume-screening-badge.pending{background:#F1F5F9;color:#475569}
+.resume-screening-report h4{margin:0 0 8px}
+.resume-screening-position{padding:14px 0;border-top:1px solid var(--border)}
+.resume-screening-position:first-child{border-top:0}
+.resume-screening-position ul{margin:8px 0 0;padding-left:22px}
+.resume-screening-position li{margin:5px 0;color:#475569}
+.resume-screening-position li.evidence-missing{color:#9A3412}
+.resume-screening-position li.evidence-found{color:#166534}
 @media(max-width:640px){.candidate-details-grid,.interview-form-grid{grid-template-columns:1fr}.interview-form-grid .form-group.full-width{grid-column:auto}}
 .candidate-name-link{padding:0;border:0;background:none;color:var(--primary);font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .candidate-name-link:hover{text-decoration:underline}
@@ -1324,6 +1383,10 @@ html[data-theme="dark"] .recent-activities-refresh:hover { background: var(--sur
         align-items: flex-start;
         gap: 12px;
     }
+    .module-employee-search {
+        width: 100%;
+        max-width: 360px;
+    }
     .card-header .btn {
         width: 100%;
     }
@@ -1462,20 +1525,21 @@ html[data-theme="dark"] .recent-activities-refresh:hover { background: var(--sur
 }
 
 :root {
-    --primary: #087E78;
-    --secondary: #D87350;
-    --accent: #378866;
-    --background: #F3F7F5;
+    --primary: #2F80ED;
+    --secondary: #56CCF2;
+    --accent: #27AE60;
+    --background: #F8FAFC;
     --card: #FFFFFF;
-    --text: #1D302E;
-    --text-muted: #637572;
-    --border: #DCE7E3;
-    --surface-muted: #F7FAF8;
-    --surface-hover: #EDF4F1;
+    --text: #1F2937;
+    --text-muted: #6B7280;
+    --text-secondary: #6B7280;
+    --border: #EEF2F7;
+    --surface-muted: #F8FAFC;
+    --surface-hover: #F1F5F9;
     --sidebar-width: 252px;
 }
 
-* { font-family: 'DM Sans', sans-serif; }
+* { font-family: 'Poppins', sans-serif; }
 body { background: var(--background); color: var(--text); line-height: 1.5; }
 button, input, select, textarea { font: inherit; }
 .main-content { min-width: 0; }
@@ -1486,42 +1550,42 @@ button, input, select, textarea { font: inherit; }
 }
 
 .sidebar { background: #FFFFFF; }
-.brand-name, #page-title, .card-header h3, .settings-heading h2 { font-family: 'Manrope', sans-serif; }
-header { min-height: 70px; border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(29,48,46,.035); }
+.brand-name, #page-title, .card-header h3, .settings-heading h2 { font-family: 'Poppins', sans-serif; }
+header { min-height: 70px; border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(31,41,55,.035); }
 .sidebar a { border-right: 3px solid transparent; border-radius: 0 6px 6px 0; }
-.sidebar a:hover, .sidebar a.active { background: #EAF4F1; color: #075E59; border-right-color: var(--primary); }
-.sidebar-menu-group > summary:hover { background: #EAF4F1; color: #075E59; }
+.sidebar a:hover, .sidebar a.active { background: #EFF6FF; color: var(--primary); border-right-color: var(--primary); }
+.sidebar-menu-group > summary:hover { background: #EFF6FF; color: var(--primary); }
 
 .stats-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
 .stat-card, .content-card {
     border: 1px solid var(--border);
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(29,48,46,.035);
+    box-shadow: 0 2px 8px rgba(31,41,55,.035);
 }
 .stat-card { border-left: 3px solid var(--primary); padding: 22px; }
 .stat-card h3 { color: var(--text-muted); font-size: 13px; font-weight: 600; }
-.stat-card .value { font-family: 'Manrope', sans-serif; font-variant-numeric: tabular-nums; }
+.stat-card .value { font-family: 'Poppins', sans-serif; font-variant-numeric: tabular-nums; }
 .stat-card-filter { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: box-shadow .18s ease, background .18s ease, border-color .18s ease; }
-.stat-card-filter:hover { box-shadow: 0 5px 16px rgba(8,126,120,.13); }
-.stat-card-filter.is-active { border-color: var(--primary) !important; background: #EAF4F1; box-shadow: 0 0 0 3px rgba(8,126,120,.2), 0 5px 16px rgba(8,126,120,.12); }
-.stat-card-filter:focus-visible { outline: 3px solid rgba(8,126,120,.45); outline-offset: 3px; }
-html[data-theme="dark"] .stat-card-filter.is-active { background: #203430; box-shadow: 0 0 0 3px rgba(101,200,185,.22), 0 5px 16px rgba(0,0,0,.2); }
+.stat-card-filter:hover { box-shadow: 0 5px 16px rgba(47,128,237,.13); }
+.stat-card-filter.is-active { border-color: var(--primary) !important; background: #EFF6FF; box-shadow: 0 0 0 3px rgba(47,128,237,.2), 0 5px 16px rgba(47,128,237,.12); }
+.stat-card-filter:focus-visible { outline: 3px solid rgba(47,128,237,.45); outline-offset: 3px; }
+html[data-theme="dark"] .stat-card-filter.is-active { background: #1E293B; box-shadow: 0 0 0 3px rgba(86,204,242,.22), 0 5px 16px rgba(0,0,0,.2); }
 .content-card { padding: 24px; }
 .card-header { gap: 16px; }
 .card-header h3 { font-size: 17px; }
 
-.btn { min-height: 40px; border-radius: 6px; font: 600 14px 'DM Sans', sans-serif; }
+.btn { min-height: 40px; border-radius: 6px; font: 600 14px 'Poppins', sans-serif; }
 .btn-primary { background: var(--primary); }
-.btn-primary:hover { background: #075E59; }
+.btn-primary:hover { background: #2563EB; }
 .btn-sm { min-height: 32px; }
 .form-control, select, input, textarea { border-radius: 5px; font-family: inherit; }
-.form-control:focus, select:focus, input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,126,120,.12); }
-th { background: #F7FAF8; color: #637572; font-size: 11px; letter-spacing: .04em; }
+.form-control:focus, select:focus, input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47,128,237,.15); }
+th { background: #F8FAFC; color: #6B7280; font-size: 11px; letter-spacing: .04em; }
 th, td { padding: 13px 15px; }
-tr:hover { background: #F5F9F7; }
+tr:hover { background: #F1F5F9; }
 
 :where(button, a, input, select, textarea, summary):focus-visible {
-    outline: 3px solid rgba(8,126,120,.35);
+    outline: 3px solid rgba(47,128,237,.35);
     outline-offset: 2px;
 }
 
@@ -1777,10 +1841,12 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
     <a href="#" onclick="showSection('dashboard')" class="active" title="Dashboard" aria-label="Dashboard"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a>
 
     <div class="menu-category">Recruitment</div>
+    <a href="#" onclick="showSection('recruitment-tracking')" title="Recruitment Tracking" aria-label="Recruitment Tracking"><i class="fa-solid fa-chart-simple"></i> <span>Recruitment Tracking</span></a>
     <details class="sidebar-menu-group" id="applicant-sidebar-menu">
         <summary title="Applicant Management" aria-label="Applicant Management"><i class="fa-solid fa-file-contract"></i> <span>Applicant Mgmt</span><i class="fa-solid fa-chevron-down sidebar-menu-chevron"></i></summary>
         <div class="sidebar-submenu">
-            <a href="#" onclick="showSection('applicants')" title="Recruitment Pipeline" aria-label="Recruitment Pipeline"><i class="fa-solid fa-users"></i> <span>Recruitment Pipeline</span></a>
+            <a href="#" onclick="showSection('applicants')" title="Applicants" aria-label="Applicants"><i class="fa-solid fa-users"></i> <span>Applicants</span></a>
+            <a href="#" onclick="showSection('resume-screening')" title="Resume Screening" aria-label="Resume Screening"><i class="fa-solid fa-file-circle-check"></i> <span>Resume Screening</span></a>
             <a href="#" onclick="showNotQualifiedApplicants()" title="Applicants Marked as Not Qualified" aria-label="Applicants Marked as Not Qualified"><i class="fa-solid fa-user-xmark"></i> <span>Applicants Marked as Not Qualified</span></a>
         </div>
     </details>
@@ -1788,9 +1854,11 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
         <summary title="Interviews" aria-label="Interviews"><i class="fa-solid fa-calendar-check"></i> <span>Interviews</span><i class="fa-solid fa-chevron-down sidebar-menu-chevron"></i></summary>
         <div class="sidebar-submenu">
             <a href="#" onclick="showSection('interviews')" title="Interview Management" aria-label="Interview Management"><i class="fa-solid fa-calendar-plus"></i> <span>Interview Management</span></a>
-            <a href="#" onclick="showSection('interview-schedule')" title="Applicants Ready for Interview" aria-label="Applicants Ready for Interview"><i class="fa-solid fa-list-check"></i> <span>Applicants Ready for Interview</span></a>
+            <a href="#" onclick="showSection('interview-schedule')" title="First Interview" aria-label="First Interview"><i class="fa-solid fa-list-check"></i> <span>First Interview</span></a>
+            <a href="#" onclick="showSection('final-interview')" title="Final Interview" aria-label="Final Interview"><i class="fa-solid fa-user-check"></i> <span>Final Interview</span></a>
         </div>
     </details>
+    <a href="#" onclick="showSection('employee-accounts')" title="Employee Account" aria-label="Employee Account"><i class="fa-solid fa-user-gear"></i> <span>Employee Account</span></a>
     <details class="sidebar-menu-group" id="onboarding-sidebar-menu">
         <summary title="Onboarding" aria-label="Onboarding" onclick="event.preventDefault(); showSection('onboarding')"><i class="fa-solid fa-handshake"></i> <span>Onboarding</span><i class="fa-solid fa-chevron-down sidebar-menu-chevron"></i></summary>
         <div class="sidebar-submenu">
@@ -1806,6 +1874,8 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
             <div id="employee-role-links"></div>
         </div>
     </details>
+    <a href="#" id="admin-employee-requests-module-link" hidden onclick="showSection('employee-requests')" title="Employee Request" aria-label="Employee Request"><i class="fa-solid fa-clipboard-list"></i> <span>Employee Request</span></a>
+    <a href="#" id="admin-job-website-module-link" hidden onclick="showSection('job-website')" title="Job Website" aria-label="Job Website"><i class="fa-solid fa-globe"></i> <span>Job Website</span></a>
     <a href="#" id="admin-unhired-module-link" hidden onclick="showEmployeeCategory('unhired-employees')" title="Unhired Employees" aria-label="Unhired Employees"><i class="fa-solid fa-user-clock"></i> <span>Unhired</span></a>
 
     <div class="menu-category">Communication</div>
@@ -1894,7 +1964,7 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                     <h3>New Employee</h3>
                     <div class="value" id="dash-new-hires">0</div>
                 </div>
-                <div class="stat-card" style="border-color: var(--secondary); cursor:pointer;" role="link" tabindex="0" onclick="showSection('applicants')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showSection('applicants');}">
+                <div class="stat-card" style="border-color: var(--secondary);">
                     <h3>New Applicants</h3>
                     <div class="value" id="dash-applicants">0</div>
                 </div>
@@ -1945,6 +2015,14 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
             <div class="content-card">
                 <div class="card-header">
                     <h3 id="employee-directory-heading">Employee Directory</h3>
+                    <div class="module-employee-search">
+                        <label class="module-employee-search-control">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="employee-directory-search" class="module-search-input" data-search-target="employee-table-body"
+                                placeholder="Search employees..." aria-label="Search employee directory" oninput="filterEmployeeModule(this)">
+                        </label>
+                        <p class="module-search-empty" hidden>No employees match this search.</p>
+                    </div>
                 </div>
                 <div class="table-responsive">
                     <table>
@@ -1955,27 +2033,194 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                                 <th>Department</th>
                                 <th>Role</th>
                                 <th id="employee-onboarding-status-heading" hidden>Status</th>
-                                <th id="employee-certification-status-heading" hidden>Certification Status</th>
                                 <th id="employee-actions-heading">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="employee-table-body">
-                            <tr><td colspan="7" class="empty-state">Loading employees...</td></tr>
+                            <tr><td colspan="6" class="empty-state">Loading employees...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div class="content-card" id="employee-certification-card">
-                <div class="card-header"><h3>Employee Certification</h3></div>
-                <div id="employee-certification-details" aria-live="polite">
-                    <p style="color:var(--text-muted);">Select View Certification from an employee's directory row to view and download their Certificate of Employment.</p>
+        </div>
+
+        <!-- EMPLOYEE REQUESTS (ADMIN ONLY) -->
+        <div id="employee-requests" class="section" hidden>
+            <div class="content-card">
+                <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3>Employee Request</h3>
+                        <small style="color:#64748B;">Review employee requests from leave and document services.</small>
+                    </div>
+                    <div class="module-employee-search">
+                        <label class="module-employee-search-control">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="employee-requests-search" class="module-search-input" data-search-target="employee-requests-table-body"
+                                placeholder="Search employees..." aria-label="Search employee requests" oninput="filterEmployeeModule(this)">
+                        </label>
+                        <p class="module-search-empty" hidden>No employees match this search.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button class="btn" style="background:var(--surface-muted); color:var(--text); border:1px solid var(--border);" onclick="loadEmployeeRequests()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Request Type</th>
+                                <th>Request Details</th>
+                                <th>Dates</th>
+                                <th>Days</th>
+                                <th>Reason / Description</th>
+                                <th>Status</th>
+                                <th>Admin Remarks</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-requests-table-body">
+                            <tr><td colspan="10" class="empty-state">Loading employee requests...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="job-website" class="section" hidden>
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Job Website Settings</h3>
+                        <small style="color:#64748B;">Manage the public career site's application destination and visual identity.</small>
+                    </div>
+                    <a class="btn btn-primary" href="JOB%20POSTING%20WEBSITE.html" target="_blank" rel="noopener">Preview Job Posting Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+                <form id="job-website-settings-form" onsubmit="saveJobWebsiteSettings(event)">
+                    <div class="interview-form-grid">
+                        <div class="form-group">
+                            <label for="job-website-brand-name">Brand name</label>
+                            <input id="job-website-brand-name" class="form-control" type="text" maxlength="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-website-application-url">Application website URL</label>
+                            <input id="job-website-application-url" class="form-control" type="url" placeholder="https://example.com/apply.html">
+                        </div>
+                        <div class="form-group">
+                            <label for="job-website-primary-color">Primary color</label>
+                            <input id="job-website-primary-color" class="form-control" type="color" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-website-accent-color">Accent color</label>
+                            <input id="job-website-accent-color" class="form-control" type="color" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-website-background-color">Background color</label>
+                            <input id="job-website-background-color" class="form-control" type="color" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-website-text-color">Text color</label>
+                            <input id="job-website-text-color" class="form-control" type="color" required>
+                        </div>
+                    </div>
+                    <div class="candidate-decision-actions">
+                        <button class="btn btn-primary" type="submit">Save Website Settings</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3 id="job-posting-form-heading">Add Job Posting</h3>
+                        <small style="color:#64748B;">Published listings appear on the public Job Posting Website.</small>
+                    </div>
+                </div>
+                <form id="job-posting-form" onsubmit="saveJobPosting(event)">
+                    <input type="hidden" id="job-posting-id">
+                    <div class="interview-form-grid">
+                        <div class="form-group">
+                            <label for="job-posting-title">Job title</label>
+                            <input id="job-posting-title" class="form-control" type="text" maxlength="160" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-posting-company">Company / brand</label>
+                            <input id="job-posting-company" class="form-control" type="text" maxlength="160" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-posting-sector">Department / sector</label>
+                            <input id="job-posting-sector" class="form-control" type="text" maxlength="160" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-posting-type">Employment type</label>
+                            <input id="job-posting-type" class="form-control" type="text" maxlength="80" placeholder="Full-time" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-posting-level">Experience level</label>
+                            <input id="job-posting-level" class="form-control" type="text" maxlength="80" placeholder="Entry level" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="job-posting-description">Description</label>
+                            <textarea id="job-posting-description" class="form-control" rows="4" maxlength="12000" required></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="job-posting-skills">Skills (one per line)</label>
+                            <textarea id="job-posting-skills" class="form-control" rows="3" placeholder="Customer service&#10;Communication"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="job-posting-tasks">Responsibilities (one per line)</label>
+                            <textarea id="job-posting-tasks" class="form-control" rows="4" placeholder="Support daily operations&#10;Coordinate with the team"></textarea>
+                        </div>
+                        <label class="theme-option">
+                            <input id="job-posting-featured" type="checkbox">
+                            <span class="theme-option-copy"><strong>Feature this listing</strong><small>Featured listings appear first.</small></span>
+                        </label>
+                        <label class="theme-option">
+                            <input id="job-posting-published" type="checkbox" checked>
+                            <span class="theme-option-copy"><strong>Publish this listing</strong><small>Unpublished listings are visible only in this Admin module.</small></span>
+                        </label>
+                    </div>
+                    <div class="candidate-decision-actions">
+                        <button class="btn btn-primary" type="submit">Save Job Posting</button>
+                        <button class="btn" type="button" id="job-posting-cancel-edit" onclick="resetJobPostingForm()" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Manage Job Listings</h3>
+                        <small style="color:#64748B;">Changes are saved to the shared HRMS database and update the public website.</small>
+                    </div>
+                    <button class="btn" type="button" onclick="loadJobWebsiteAdminData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Job title</th><th>Company</th><th>Department / Sector</th><th>Employment</th><th>Visibility</th><th>Featured</th><th>Hiring status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="job-postings-table-body"><tr><td colspan="8" class="empty-state">Loading job listings...</td></tr></tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
         <div id="unhired-employees" class="section" hidden>
             <div class="content-card">
-                <div class="card-header"><h3>Unhired Employees</h3></div>
+                <div class="card-header">
+                    <h3>Unhired Employees</h3>
+                    <div class="module-employee-search">
+                        <label class="module-employee-search-control">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="unhired-employees-search" class="module-search-input" data-search-target="unhired-employee-table-body"
+                                placeholder="Search employees..." aria-label="Search unhired employees" oninput="filterEmployeeModule(this)">
+                        </label>
+                        <p class="module-search-empty" hidden>No employees match this search.</p>
+                    </div>
+                </div>
                 <div class="table-responsive">
                     <table>
                         <thead>
@@ -2087,7 +2332,7 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
             <div class="content-card">
                 <div class="card-header">
                     <div>
-                        <h3>Recruitment Pipeline</h3>
+                        <h3>Applicants</h3>
                         <small style="color:#64748B;">Candidates who submitted their details via the public portal or HR.</small>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -2108,6 +2353,83 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <div id="recruitment-tracking" class="section">
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Recruitment Tracking</h3>
+                        <small style="color:#64748B;">Follow each applicant from initial review through interviews and hiring.</small>
+                    </div>
+                    <button class="btn" type="button" onclick="loadRecruitmentTracking()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+                <div class="stats-grid" style="margin-bottom:20px;">
+                    <div class="stat-card"><h3>Total Applicants</h3><div class="value" id="tracking-total-count">0</div></div>
+                    <div class="stat-card"><h3>Application Review</h3><div class="value" id="tracking-review-count">0</div></div>
+                    <div class="stat-card"><h3>Interview Stage</h3><div class="value" id="tracking-interview-count">0</div></div>
+                    <div class="stat-card"><h3>Hired</h3><div class="value" id="tracking-hired-count">0</div></div>
+                    <div class="stat-card"><h3>Not Qualified</h3><div class="value" id="tracking-not-qualified-count">0</div></div>
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+                    <input id="recruitment-tracking-search" class="form-control" type="search" placeholder="Search applicants or positions" oninput="renderRecruitmentTracking()" style="flex:1; min-width:220px;">
+                    <select id="recruitment-tracking-stage-filter" class="form-control" onchange="renderRecruitmentTracking()" style="max-width:260px;">
+                        <option value="">All recruitment stages</option>
+                        <option value="Applicant Review">Applicant Review</option>
+                        <option value="Ready for First Interview">Ready for First Interview</option>
+                        <option value="First Interview">First Interview</option>
+                        <option value="Ready for Final Interview">Ready for Final Interview</option>
+                        <option value="Final Interview">Final Interview</option>
+                        <option value="Hired">Hired</option>
+                        <option value="Not Qualified">Not Qualified</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Applicant</th><th>Position</th><th>Applied Date</th><th>Recruitment Stage</th><th>Application Status</th><th>Latest Activity</th></tr>
+                        </thead>
+                        <tbody id="recruitment-tracking-table-body">
+                            <tr><td colspan="6" class="empty-state">Open Recruitment Tracking to load applicants...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="resume-screening" class="section">
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Resume Screening</h3>
+                        <small style="color:#64748B;">Compare resume evidence with the qualifications for each available position.</small>
+                    </div>
+                </div>
+                <p class="resume-screening-notice">
+                    Screening uses text extracted from the submitted PDF and the applicant's age or date of birth on their application.
+                    It runs in this browser; resume contents are not sent to an external service. Missing evidence means it was not found
+                    in the resume, not that the applicant lacks the qualification. Review the resume and verify documents before making a decision.
+                </p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Position Applied For</th>
+                                <th>Qualified Positions</th>
+                                <th>Applied-Position Result</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resume-screening-table-body" aria-live="polite">
+                            <tr><td colspan="5" class="empty-state">Loading applicants...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="content-card" id="resume-screening-report" aria-live="polite">
+                <p class="empty-state">Select Scan Resume for an applicant to see the evidence for each position.</p>
             </div>
         </div>
 
@@ -2141,7 +2463,7 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
         <div id="interviews" class="section">
             <div class="content-card">
                 <div class="card-header">
-                    <div><h3>Schedule Interview</h3><small style="color:#64748B;">Create and manage candidate interviews.</small></div>
+                    <div><h3 id="interview-form-heading">Schedule Interview</h3><small id="interview-form-subheading" style="color:#64748B;">Create and manage candidate interviews.</small></div>
                 </div>
                 <form id="interview-form" onsubmit="scheduleInterview(event)">
                     <div class="interview-form-grid">
@@ -2149,6 +2471,7 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                             <label for="interview-applicant-name">Candidate</label>
                             <input type="text" id="interview-applicant-name" class="form-control" readonly>
                             <input type="hidden" id="interview-applicant">
+                            <input type="hidden" id="interview-stage" value="First Interview">
                         </div>
                         <div class="form-group">
                             <label for="interview-date">Interview Date</label>
@@ -2160,7 +2483,10 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                         </div>
                         <div class="form-group">
                             <label for="interview-interviewer">Interviewer</label>
-                            <input type="text" id="interview-interviewer" class="form-control" required placeholder="Interviewer name">
+                            <select id="interview-interviewer" class="form-control" required>
+                                <option value="">Choose Interviewer</option>
+                                <option value="Nhes Anthony N. Priolo">Nhes Anthony N. Priolo</option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label for="interview-quick-location">Quick Select Location</label>
@@ -2184,26 +2510,122 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
         </div>
         <div id="interview-schedule" class="section">
             <div class="content-card">
-                <div class="card-header"><div><h3>Applicants Ready for Interview</h3></div></div>
+                <div class="card-header">
+                    <div>
+                        <h3>Passed Applicant Management — Schedule First Interview</h3>
+                        <small style="color:#64748B;">Applicants who pass screening move here for first interview scheduling.</small>
+                    </div>
+                </div>
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>Candidate</th><th>Position</th><th>Date and Time</th><th>Interviewer</th><th>Location</th><th>Notes</th><th id="interview-status-header">Status</th></tr></thead>
-                        <tbody id="interview-table-body"><tr><td colspan="6" class="empty-state">Loading interviews...</td></tr></tbody>
+                        <thead><tr><th>Candidate</th><th>Position</th><th>Applied Date</th><th>Action</th></tr></thead>
+                        <tbody id="first-interview-pending-table-body">
+                            <tr><td colspan="4" class="empty-state">Loading applicants who passed screening...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="card-header"><div><h3>First Interview</h3></div></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Candidate</th><th>Position</th><th>Date and Time</th><th>Interviewer</th><th>Location</th><th>Notes</th><th>Availability</th><th id="interview-status-header">Status</th></tr></thead>
+                        <tbody id="interview-table-body"><tr><td colspan="7" class="empty-state">Loading interviews...</td></tr></tbody>
                     </table>
                 </div>
             </div>
             <details class="content-card not-qualified-card">
                 <summary class="card-header">
-                    <div><h3>Did Not Pass the Interview / No Show</h3></div>
+                    <div><h3>First Interview Outcomes (Passed / Did Not Pass / No Show)</h3></div>
                     <i class="fa-solid fa-chevron-down not-qualified-toggle" aria-hidden="true"></i>
                 </summary>
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>Candidate</th><th>Position</th><th>Date and Time</th><th>Interviewer</th><th>Location</th><th>Notes</th><th id="interview-outcome-status-header">Status</th></tr></thead>
-                        <tbody id="interview-outcome-table-body"><tr><td colspan="6" class="empty-state">Loading interview outcomes...</td></tr></tbody>
+                        <thead><tr><th>Candidate</th><th>Position</th><th>Date and Time</th><th>Interviewer</th><th>Location</th><th>Notes</th><th>Availability</th><th id="interview-outcome-status-header">Status</th></tr></thead>
+                        <tbody id="interview-outcome-table-body"><tr><td colspan="7" class="empty-state">Loading interview outcomes...</td></tr></tbody>
                     </table>
                 </div>
             </details>
+        </div>
+
+        <div id="final-interview" class="section">
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Passed First Interview — Schedule Final Interview</h3>
+                        <small style="color:#64748B;">Applicants who pass the first interview move here for final interview scheduling.</small>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Candidate</th><th>Position</th><th>First Interview</th><th>Action</th></tr></thead>
+                        <tbody id="final-interview-pending-table-body">
+                            <tr><td colspan="4" class="empty-state">Loading applicants who passed the first interview...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="card-header"><div><h3>Final Interview</h3></div></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Candidate</th><th>Position</th><th>Date and Time</th><th>Interviewer</th><th>Location</th><th>Notes</th><th id="final-interview-status-header">Status</th></tr></thead>
+                        <tbody id="final-interview-table-body"><tr><td colspan="6" class="empty-state">No final interviews scheduled.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <details class="content-card not-qualified-card">
+                <summary class="card-header">
+                    <div><h3>Final Interview Outcomes (Passed / Did Not Pass / No Show)</h3></div>
+                    <i class="fa-solid fa-chevron-down not-qualified-toggle" aria-hidden="true"></i>
+                </summary>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Candidate</th><th>Position</th><th>Date and Time</th><th>Interviewer</th><th>Location</th><th>Notes</th><th id="final-interview-outcome-status-header">Status</th></tr></thead>
+                        <tbody id="final-interview-outcome-table-body"><tr><td colspan="6" class="empty-state">No applicants did not pass or miss their final interview.</td></tr></tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+
+        <div id="employee-accounts" class="section">
+            <div class="content-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Employee Account</h3>
+                        <small style="color:#64748B;">Manage portal login accounts and access roles for employees.</small>
+                    </div>
+                    <div class="module-employee-search">
+                        <label class="module-employee-search-control">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="employee-accounts-search" class="module-search-input" data-search-target="user-account-table-body"
+                                placeholder="Search employees..." aria-label="Search employee accounts" oninput="filterEmployeeModule(this)">
+                        </label>
+                        <p class="module-search-empty" hidden>No employees match this search.</p>
+                    </div>
+                    <div>
+                        <button class="btn" style="background:var(--surface-muted); color:var(--text); border:1px solid var(--border);" onclick="loadUserAccounts()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Department</th>
+                                <th>Employee ID</th>
+                                <th>Position</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-account-table-body">
+                            <tr><td colspan="7" class="empty-state">Loading user accounts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
 <!-- 5. ONBOARDING -->
@@ -2211,6 +2633,14 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
             <div class="content-card">
                 <div class="card-header">
                     <h3>Onboarding Checklists</h3>
+                    <div class="module-employee-search">
+                        <label class="module-employee-search-control">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="onboarding-search" class="module-search-input" data-search-target="onboarding-summary"
+                                placeholder="Search employees..." aria-label="Search onboarding employees" oninput="filterEmployeeModule(this)">
+                        </label>
+                        <p class="module-search-empty" hidden>No employees match this search.</p>
+                    </div>
                     <button class="btn btn-primary" onclick="loadOnboarding()"><i class="fa-solid fa-rotate"></i> Refresh</button>
                 </div>
                 <div id="onboarding-summary"></div>
@@ -2221,6 +2651,14 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                 <div class="content-card">
                     <div class="card-header">
                         <h3>Employees with Completed Onboarding</h3>
+                        <div class="module-employee-search">
+                            <label class="module-employee-search-control">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="completed-onboarding-search" class="module-search-input" data-search-target="completed-onboarding-table-body"
+                                    placeholder="Search employees..." aria-label="Search employees with completed onboarding" oninput="filterEmployeeModule(this)">
+                            </label>
+                            <p class="module-search-empty" hidden>No employees match this search.</p>
+                        </div>
                         <button class="btn btn-primary" onclick="loadCompletedOnboarding()"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                     <div class="table-responsive">
@@ -2486,8 +2924,9 @@ html[data-theme="dark"] .ness-message-error { border-color: #6B3434; background:
                     <div class="candidate-photo-preview"><span>Resume</span><div class="candidate-photo-frame" id="employee-resume-preview">Not uploaded</div></div>
                     <div class="candidate-photo-preview"><span>SSS Document Picture</span><div class="candidate-photo-frame" id="employee-sss-photo-preview">Not uploaded</div></div>
                     <div class="candidate-photo-preview"><span>Pag-IBIG Document Picture</span><div class="candidate-photo-frame" id="employee-pag-ibig-photo-preview">Not uploaded</div></div>
-                    <div class="candidate-photo-preview"><span>NBI Document Picture</span><div class="candidate-photo-frame" id="employee-nbi-photo-preview">Not uploaded</div></div>
-                    <div class="candidate-photo-preview" id="employee-health-card-document" hidden><span>Health Card Picture</span><div class="candidate-photo-frame" id="employee-health-card-photo-preview"></div></div>
+                    <div class="candidate-photo-preview"><span>Medical Document</span><div class="candidate-photo-frame" id="employee-medical-document-preview">Not uploaded</div></div>
+                    <div class="candidate-photo-preview"><span>NBI Document</span><div class="candidate-photo-frame" id="employee-nbi-photo-preview">Not uploaded</div></div>
+                    <div class="candidate-photo-preview" id="employee-health-card-document" hidden><span>Health Card</span><div class="candidate-photo-frame" id="employee-health-card-photo-preview"></div></div>
                     <div class="candidate-photo-preview"><span>PSA Picture</span><div class="candidate-photo-frame" id="employee-psa-photo-preview">Not uploaded</div></div>
                 </div>
             </div>
@@ -2782,14 +3221,14 @@ function closeMobileSidebar() {
 function syncInterviewMenu(sectionId) {
     const interviewMenu = document.getElementById('interview-sidebar-menu');
     if (interviewMenu) {
-        interviewMenu.open = sectionId === 'interviews' || sectionId === 'interview-schedule';
+        interviewMenu.open = sectionId === 'interviews' || sectionId === 'interview-schedule' || sectionId === 'final-interview';
     }
 }
 
 function syncApplicantMenu(sectionId) {
     const applicantMenu = document.getElementById('applicant-sidebar-menu');
     if (applicantMenu) {
-        applicantMenu.open = sectionId === 'applicants' || sectionId === 'not-qualified';
+        applicantMenu.open = sectionId === 'applicants' || sectionId === 'resume-screening' || sectionId === 'not-qualified';
     }
 }
 
@@ -2836,7 +3275,7 @@ async function showCompletedOnboarding() {
 
 // ================= NAVIGATION LOGIC =================
 function showSection(sectionId) {
-    if (sectionId === 'unhired-employees' && !canAccessEmployeeStatusModules()) return;
+    if ((sectionId === 'unhired-employees' || sectionId === 'employee-requests' || sectionId === 'job-website') && !canAccessEmployeeStatusModules()) return;
     if (sectionId === 'unhired') return;
     closeMobileSidebar();
     if (sectionId !== 'onboarding') closeOnboardingChecklists();
@@ -2847,11 +3286,21 @@ function showSection(sectionId) {
     if (sectionId === 'interviews') {
         document.getElementById('interview-applicant').value = '';
         document.getElementById('interview-applicant-name').value = '';
+        const stageInput = document.getElementById('interview-stage');
+        if (stageInput) stageInput.value = 'First Interview';
+        const heading = document.getElementById('interview-form-heading');
+        if (heading) heading.textContent = 'Schedule Interview';
+        const subheading = document.getElementById('interview-form-subheading');
+        if (subheading) subheading.textContent = 'Create and manage candidate interviews.';
+    }
+    if (sectionId === 'employee-requests') {
+        loadEmployeeRequests();
     }
     document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
 
     document.getElementById(sectionId).classList.add('active');
+    if (sectionId === 'recruitment-tracking') loadRecruitmentTracking();
 
     // Update Sidebar Active State
     const links = document.querySelectorAll('.sidebar a');
@@ -2864,13 +3313,19 @@ function showSection(sectionId) {
     const titles = {
         'dashboard': 'Dashboard Overview',
         'employees': 'Employee Records Management',
+        'employee-requests': 'Employee Request',
+        'job-website': 'Job Website',
         'unhired-employees': 'Unhired Employees',
         'settings': 'Settings',
         'about': 'About the System',
+        'recruitment-tracking': 'Recruitment Tracking',
         'applicants': 'Applicant Management',
+        'resume-screening': 'Resume Screening',
         'not-qualified': 'Applicants Marked as Not Qualified',
         'interviews': 'Interview Management',
-        'interview-schedule': 'Applicants Ready for Interview',
+        'interview-schedule': 'First Interview',
+        'final-interview': 'Final Interview',
+        'employee-accounts': 'Employee Account',
         'onboarding': 'New Hire Onboarding',
         'completed-onboarding': 'Complete Onboarding',
         'announcements': 'Company Announcements'
@@ -2879,7 +3334,7 @@ function showSection(sectionId) {
 }
 
 function showSectionFromMenu(sectionId) {
-    if (sectionId === 'unhired-employees' && !canAccessEmployeeStatusModules()) return;
+    if ((sectionId === 'unhired-employees' || sectionId === 'employee-requests' || sectionId === 'job-website') && !canAccessEmployeeStatusModules()) return;
     if (sectionId === 'unhired') return;
     // Programmatically trigger section (for Quick Actions)
     if (sectionId !== 'onboarding') closeOnboardingChecklists();
@@ -2890,6 +3345,15 @@ function showSectionFromMenu(sectionId) {
     if (sectionId === 'interviews') {
         document.getElementById('interview-applicant').value = '';
         document.getElementById('interview-applicant-name').value = '';
+        const stageInput = document.getElementById('interview-stage');
+        if (stageInput) stageInput.value = 'First Interview';
+        const heading = document.getElementById('interview-form-heading');
+        if (heading) heading.textContent = 'Schedule Interview';
+        const subheading = document.getElementById('interview-form-subheading');
+        if (subheading) subheading.textContent = 'Create and manage candidate interviews.';
+    }
+    if (sectionId === 'employee-requests') {
+        loadEmployeeRequests();
     }
     document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
@@ -2903,13 +3367,18 @@ function showSectionFromMenu(sectionId) {
     const titles = {
         'dashboard': 'Dashboard Overview',
         'employees': 'Employee Records Management',
+        'employee-requests': 'Employee Request',
+        'job-website': 'Job Website',
         'unhired-employees': 'Unhired Employees',
         'settings': 'Settings',
         'about': 'About the System',
         'applicants': 'Applicant Management',
+        'resume-screening': 'Resume Screening',
         'not-qualified': 'Applicants Marked as Not Qualified',
         'interviews': 'Interview Management',
-        'interview-schedule': 'Applicants Ready for Interview',
+        'interview-schedule': 'First Interview',
+        'final-interview': 'Final Interview',
+        'employee-accounts': 'Employee Account',
         'onboarding': 'New Hire Onboarding',
         'completed-onboarding': 'Complete Onboarding',
         'announcements': 'Company Announcements'
@@ -3026,94 +3495,6 @@ function formatDate(dateStr) {
     }
 }
 
-async function handleContractUpload(input) {
-    const file = input && input.files && input.files[0];
-    const taskId = input?.dataset?.taskId;
-    const employeeId = input?.dataset?.employeeId;
-    if (!file || !taskId || !employeeId) return;
-
-    const button = input.parentElement?.querySelector('.contract-upload-btn');
-    if (button) {
-        const shortName = file.name.length > 18 ? file.name.substring(0, 15) + '...' : file.name;
-        button.disabled = true;
-        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading ' + shortName;
-    }
-
-    try {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const response = await apiFetch(`/onboarding/${taskId}/contract-signed-photo`, {
-            method: 'POST',
-            body: formData
-        });
-
-        if (button) {
-            button.innerHTML = '<i class="fa-solid fa-check"></i> Uploaded';
-            button.disabled = false;
-        }
-        input.value = '';
-
-        await Promise.all([loadOnboarding(), loadEmployees(), loadDashboardStats()]);
-
-        if (currentEmployeeDetailId && Number(currentEmployeeDetailId) === Number(employeeId)) {
-            viewEmployee(Number(employeeId));
-        }
-
-        alert(response.message || 'Signed contract picture uploaded successfully.');
-    } catch (error) {
-        if (button) {
-            button.innerHTML = '<i class="fa-solid fa-upload"></i> Upload picture';
-            button.disabled = false;
-        }
-        alert('Failed to upload signed contract picture: ' + error.message);
-    }
-}
-
-async function handleHealthCardUpload(input) {
-    const file = input?.files?.[0];
-    const taskId = input?.dataset?.taskId;
-    const employeeId = input?.dataset?.employeeId;
-    if (!file || !taskId || !employeeId) return;
-
-    const button = input.parentElement?.querySelector('.health-card-upload-btn');
-    const originalButtonMarkup = button?.innerHTML;
-    if (button) {
-        button.disabled = true;
-        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
-    }
-
-    try {
-        const formData = new FormData();
-        formData.append('file', file);
-        const response = await apiFetch(`/onboarding/${taskId}/health-card-photo`, {
-            method: 'POST',
-            body: formData
-        });
-
-        input.value = '';
-        await Promise.all([loadOnboarding(), loadEmployees(), loadDashboardStats()]);
-        if (currentEmployeeDetailId && Number(currentEmployeeDetailId) === Number(employeeId)) {
-            viewEmployee(Number(employeeId));
-        }
-        alert(response.message || 'Health card picture uploaded successfully.');
-    } catch (error) {
-        if (button && originalButtonMarkup) button.innerHTML = originalButtonMarkup;
-        alert('Failed to upload health card picture: ' + error.message);
-    } finally {
-        if (button) button.disabled = false;
-    }
-}
-
-async function viewContractSignedPicture(employeeId) {
-    if (!document.querySelector(`.employee-record-row[data-id="${employeeId}"]`)) await loadEmployees();
-    if (!document.querySelector(`.employee-record-row[data-id="${employeeId}"]`)) {
-        alert('Unable to find the employee record. Refresh the employee list and try again.');
-        return;
-    }
-    viewEmployee(Number(employeeId));
-}
-
 function statusBadge(status) {
     const map = {
         'Active': 'status-active',
@@ -3150,7 +3531,7 @@ async function apiFetch(url, options = {}) {
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-        if ((res.status === 401 || res.status === 403) && data.error && (data.error.includes('token') || data.error.includes('Access denied'))) {
+        if ((res.status === 401 || res.status === 403) && data.error && data.error.includes('token')) {
             clearAuth();
             window.location.href = 'index.html';
             return;
@@ -3492,11 +3873,11 @@ async function loadUserAccounts() {
         (users || []).forEach(u => { userAccountCache[u.id] = u; });
         const nonAdminUsers = (users || []).filter(u => u.role !== 'admin' && u.email !== 'phnhes@gmail.com' && u.employee_id !== 'ADMIN001');
         if (nonAdminUsers.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No user accounts found. Create one to get started.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No user accounts found.</td></tr>`;
             return;
         }
         tbody.innerHTML = nonAdminUsers.map(u => `
-            <tr>
+            <tr data-search-text="${escapeHtml([u.name, u.email, u.department, u.employee_id, u.position].filter(Boolean).join(' '))}">
                 <td><strong>${escapeHtml(u.name)}</strong></td>
                 <td>${escapeHtml(u.email)}</td>
                 <td>${statusBadge(u.role === 'admin' ? 'Admin' : (u.role === 'hr' ? 'HR' : 'Employee'))}</td>
@@ -3504,11 +3885,12 @@ async function loadUserAccounts() {
                 <td>${escapeHtml(u.employee_id || '-')}</td>
                 <td>${escapeHtml(u.position || '-')}</td>
                 <td>${escapeHtml(formatDate(u.created_at))}</td>
-                <td><button class="btn btn-primary btn-sm" onclick="openEditUserModal(${Number(u.id)})">Edit</button></td>
             </tr>
         `).join('');
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state" style="color:#DC2626;">Failed to load user accounts: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state" style="color:#DC2626;">Failed to load user accounts: ${escapeHtml(err.message)}</td></tr>`;
+    } finally {
+        refreshEmployeeModuleSearch('user-account-table-body');
     }
 }
 
@@ -3581,6 +3963,25 @@ async function saveUserAccount() {
         return;
     }
 
+    const normName = payload.name.trim().toLowerCase().replace(/\s+/g, ' ');
+    const userList = Object.values(userAccountCache || {});
+    const isDuplicateUser = userList.some(u =>
+        Number(u.id) !== Number(editingUserId) &&
+        u.name && u.name.trim().toLowerCase().replace(/\s+/g, ' ') === normName
+    );
+    if (isDuplicateUser) {
+        alert('An account with this employee name already exists. Duplicate employee names are not allowed across any module.');
+        return;
+    }
+    const isDuplicateEmp = (employeeRecordsCache || []).some(emp =>
+        emp.name && emp.name.trim().toLowerCase().replace(/\s+/g, ' ') === normName &&
+        emp.employee_id !== payload.employee_id && emp.email.toLowerCase() !== payload.email.toLowerCase()
+    );
+    if (isDuplicateEmp) {
+        alert('An employee with this name already exists in Employee Records. Duplicate employee names are not allowed across any module.');
+        return;
+    }
+
     try {
         await apiFetch(editingUserId ? `/users/${editingUserId}` : '/users', {
             method: editingUserId ? 'PUT' : 'POST',
@@ -3598,6 +3999,31 @@ async function saveUserAccount() {
 // ================= EMPLOYEE MANAGEMENT =================
 let employeeRoleFilter = '';
 let employeeRecordsCache = [];
+
+function filterEmployeeModule(input) {
+    const container = document.getElementById(input.dataset.searchTarget);
+    const message = input.closest('.module-employee-search')?.querySelector('.module-search-empty');
+    if (!container || !message) return;
+
+    const query = input.value.trim().toLowerCase();
+    const items = [...container.children].filter(item =>
+        item.classList.contains('onboarding-card')
+        || (item.matches('tr') && !item.querySelector('.empty-state'))
+    );
+    let visibleCount = 0;
+    items.forEach(item => {
+        const searchableText = (item.dataset.searchText || item.textContent).toLowerCase();
+        const matches = !query || searchableText.includes(query);
+        item.hidden = !matches;
+        if (matches) visibleCount++;
+    });
+    message.hidden = !query || items.length === 0 || visibleCount > 0;
+}
+
+function refreshEmployeeModuleSearch(containerId) {
+    const input = document.querySelector(`.module-search-input[data-search-target="${containerId}"]`);
+    if (input) filterEmployeeModule(input);
+}
 
 function showEmployeeRole(role) {
     employeeRoleFilter = role;
@@ -3652,10 +4078,10 @@ function renderEmployeeRoleLinks(employees) {
     }));
 }
 
-function renderEmployeeRecordRow(emp, actions, showOnboardingStatus = false, showCertificationStatus = false) {
+function renderEmployeeRecordRow(emp, actions, showOnboardingStatus = false) {
     return `
         <tr class="employee-record-row" data-id="${emp.id}"
-            data-empid="${escapeHtml(emp.employee_id)}"
+            data-emp-id="${escapeHtml(emp.employee_id)}"
             data-name="${escapeHtml(emp.name)}"
             data-email="${escapeHtml(emp.email)}"
             data-department="${escapeHtml(emp.department || 'HR')}"
@@ -3685,6 +4111,7 @@ function renderEmployeeRecordRow(emp, actions, showOnboardingStatus = false, sho
             data-pag-ibig-photo="${escapeHtml(emp.pag_ibig_photo_path || '')}"
             data-nbi-photo="${escapeHtml(emp.nbi_photo_path || '')}"
             data-health-card-photo="${escapeHtml(emp.health_card_photo_path || '')}"
+            data-medical-document="${escapeHtml(emp.medical_document_path || '')}"
             data-psa-photo="${escapeHtml(emp.psa_photo_path || '')}"
             data-contract-signed-photo="${escapeHtml(emp.contract_signed_photo_path || '')}"
             data-applied-date="${escapeHtml(emp.applied_date || '')}">
@@ -3693,12 +4120,6 @@ function renderEmployeeRecordRow(emp, actions, showOnboardingStatus = false, sho
             <td>${escapeHtml(emp.department || 'HR')}</td>
             <td>${escapeHtml(emp.role || '')}</td>
             ${showOnboardingStatus ? `<td>${statusBadge(Number(emp.onboarding_completed) === 1 ? 'Complete Onboarding' : (emp.status || ''))}</td>` : ''}
-            ${showCertificationStatus ? `<td>${emp.status === 'Complete' ? `
-                <div class="employee-certification-cell">
-                    <button class="btn btn-primary btn-sm" onclick="openEmployeeCertification(${Number(emp.id)})">View Certification</button>
-                    ${emp.certificate_received_at ? '<span class="status-badge status-active">Already Received</span>' : ''}
-                </div>
-            ` : '<span style="color:var(--text-muted);">-</span>'}</td>` : ''}
             ${actions}
         </tr>
     `;
@@ -3727,8 +4148,6 @@ async function loadEmployees() {
         if (actionHeading) actionHeading.hidden = !canManageCategories;
         const onboardingStatusHeading = document.getElementById('employee-onboarding-status-heading');
         if (onboardingStatusHeading) onboardingStatusHeading.hidden = !canManageCategories;
-        const certificationStatusHeading = document.getElementById('employee-certification-status-heading');
-        if (certificationStatusHeading) certificationStatusHeading.hidden = !canManageCategories;
 
         const visibleEmployees = employeeRoleFilter
             ? nonAdminEmployees.filter(employee => (employee.role || '').trim().toLowerCase() === employeeRoleFilter.toLowerCase())
@@ -3739,8 +4158,8 @@ async function loadEmployees() {
                     <button class="btn btn-success btn-sm" onclick="moveEmployeeToStatus(${Number(emp.id)}, 'Complete')">Complete</button>
                     <button class="btn btn-danger btn-sm" onclick="moveEmployeeToStatus(${Number(emp.id)}, 'Unhired')">Unhired</button>
                 </td>` : ''}
-            `, canManageCategories, canManageCategories)).join('')
-            : `<tr><td colspan="${canManageCategories ? 7 : 4}" class="empty-state">${employeeRoleFilter ? `No ${escapeHtml(employeeRoleFilter)} employees found.` : 'No employees found.'}</td></tr>`;
+            `, canManageCategories)).join('')
+            : `<tr><td colspan="${canManageCategories ? 6 : 4}" class="empty-state">${employeeRoleFilter ? `No ${escapeHtml(employeeRoleFilter)} employees found.` : 'No employees found.'}</td></tr>`;
 
         if (unhiredTbody) {
             unhiredTbody.innerHTML = unhiredEmployees.length
@@ -3749,112 +4168,20 @@ async function loadEmployees() {
             `)).join('')
                 : `<tr><td colspan="6" class="empty-state">No unhired employees.</td></tr>`;
         }
+        refreshEmployeeModuleSearch('employee-table-body');
+        refreshEmployeeModuleSearch('unhired-employee-table-body');
     } catch (err) {
         const errorRow = `<tr><td colspan="6" class="empty-state" style="color:#DC2626;">Failed to load employees: ${escapeHtml(err.message)}</td></tr>`;
         const canManageCategories = canAccessEmployeeStatusModules();
         const onboardingStatusHeading = document.getElementById('employee-onboarding-status-heading');
         if (onboardingStatusHeading) onboardingStatusHeading.hidden = !canManageCategories;
-        const certificationStatusHeading = document.getElementById('employee-certification-status-heading');
-        if (certificationStatusHeading) certificationStatusHeading.hidden = !canManageCategories;
         const actionHeading = document.getElementById('employee-actions-heading');
         if (actionHeading) actionHeading.hidden = !canManageCategories;
-        tbody.innerHTML = `<tr><td colspan="${canManageCategories ? 7 : 4}" class="empty-state" style="color:#DC2626;">Failed to load employees: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${canManageCategories ? 6 : 4}" class="empty-state" style="color:#DC2626;">Failed to load employees: ${escapeHtml(err.message)}</td></tr>`;
         if (unhiredTbody) unhiredTbody.innerHTML = errorRow;
-    }
-}
-
-function openEmployeeCertification(employeeId) {
-    if (!canAccessEmployeeStatusModules()) return;
-    const employee = employeeRecordsCache.find(record => Number(record.id) === Number(employeeId));
-    if (!employee) {
-        alert('Employee record is no longer available. Refresh the employee list and try again.');
-        return;
-    }
-    showSection('employees');
-    const details = document.getElementById('employee-certification-details');
-    const receivedAt = employee.certificate_received_at
-        ? `Received on ${escapeHtml(formatDate(employee.certificate_received_at))}`
-        : 'Not received yet';
-    details.innerHTML = `
-        <h4>${escapeHtml(employee.name)} — Certificate of Employment</h4>
-        <p style="margin:8px 0;"><strong>Employee ID:</strong> ${escapeHtml(employee.employee_id)}</p>
-        <p style="margin:8px 0;"><strong>Certification status:</strong> ${employee.certificate_received_at
-            ? '<span class="status-badge status-active">Already received</span>'
-            : '<span class="status-badge status-pending">Not received yet</span>'}
-            <span style="margin-left:8px;color:var(--text-muted);">${receivedAt}</span></p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
-            <button type="button" class="btn btn-primary" onclick="downloadEmployeeCertification(${Number(employee.id)})">
-                <i class="fa-solid fa-download"></i> Download certificate
-            </button>
-            ${employee.certificate_received_at ? '' : `
-                <button type="button" class="btn btn-success" onclick="markEmployeeCertificationReceived(${Number(employee.id)})">
-                    <i class="fa-solid fa-check"></i> Mark as received
-                </button>
-            `}
-        </div>
-    `;
-}
-
-function downloadEmployeeCertification(employeeId) {
-    if (!canAccessEmployeeStatusModules()) return;
-    const employee = employeeRecordsCache.find(record => Number(record.id) === Number(employeeId));
-    if (!employee) {
-        alert('Employee record is no longer available. Refresh the employee list and try again.');
-        return;
-    }
-
-    const issuedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const certificateNumber = `COE-${employee.employee_id}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
-    const employeeDepartment = String(employee.department || '').trim();
-    const certificateDepartment = !employeeDepartment || employeeDepartment.toLowerCase() === 'general'
-        ? 'HR'
-        : employeeDepartment;
-    const safe = value => escapeHtml(value || 'Not specified').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    const certificate = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>Certificate of Employment - ${safe(employee.name)}</title>
-<style>
-body{font-family:Georgia,'Times New Roman',serif;color:#1f2937;margin:0;padding:48px;background:#f3f4f6}
-.certificate{max-width:900px;min-height:560px;margin:auto;padding:70px;border:12px double #315b78;background:#fff;text-align:center;box-sizing:border-box}
-h1{font-size:38px;letter-spacing:4px;color:#244b66;margin:28px 0}
-.company{font:700 20px Arial,sans-serif;color:#244b66}
-.body{font-size:20px;line-height:1.8;margin:55px auto;max-width:660px}
-.name{font-size:28px;font-weight:bold;text-decoration:underline}
-.meta{font:14px Arial,sans-serif;color:#64748b}
-.signature{margin:56px auto 0;padding-top:10px;border-top:1px solid #64748b;width:260px;font:14px Arial,sans-serif}
-@media print{body{padding:0;background:#fff}.certificate{min-height:100vh;border-color:#315b78}}
-</style></head><body><main class="certificate">
-<div class="company">2GO Travel</div>
-<h1>CERTIFICATE OF EMPLOYMENT</h1>
-<p class="body">This is to certify that <span class="name">${safe(employee.name)}</span> (Employee ID: ${safe(employee.employee_id)}) is employed with our organization as <strong>${safe(employee.role)}</strong> in the <strong>${safe(certificateDepartment)}</strong> department.</p>
-<p class="body">This certification is issued upon request for whatever lawful purpose it may serve.</p>
-<p>Issued this ${safe(issuedDate)}.</p>
-<div class="signature">Authorized Human Resources Representative</div>
-<p class="meta">Certificate No. ${safe(certificateNumber)}</p>
-</main></body></html>`;
-    const blob = new Blob([certificate], { type: 'text/html;charset=utf-8' });
-    const objectUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const safeEmployeeId = String(employee.employee_id || employee.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-    link.href = objectUrl;
-    link.download = `certificate-of-employment-${safeEmployeeId}.html`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-}
-
-async function markEmployeeCertificationReceived(employeeId) {
-    if (!canAccessEmployeeStatusModules()) return;
-    if (!confirm('Confirm that this employee has received the certificate?')) return;
-    try {
-        await apiFetch(`/employees/${employeeId}/certificate-received`, {
-            method: 'PUT',
-            body: JSON.stringify({ received: true })
-        });
-        await loadEmployees();
-        openEmployeeCertification(employeeId);
-    } catch (error) {
-        alert(`Failed to update certificate receipt status: ${error.message}`);
+    } finally {
+        refreshEmployeeModuleSearch('employee-table-body');
+        refreshEmployeeModuleSearch('unhired-employee-table-body');
     }
 }
 
@@ -3889,6 +4216,336 @@ async function moveEmployeeToStatus(id, status) {
         }
     } catch (err) {
         alert(`Failed to move employee to ${moduleName}: ${err.message}`);
+    }
+}
+
+// ================= EMPLOYEE REQUESTS MODULE (ADMIN ONLY) =================
+let employeeRequestsCache = [];
+
+async function loadEmployeeRequests() {
+    const tbody = document.getElementById('employee-requests-table-body');
+    if (!tbody || !canAccessEmployeeStatusModules()) return;
+
+    try {
+        const [leaveRequests, documentRequests] = await Promise.all([
+            apiFetch('/leave/all'),
+            apiFetch('/documents/all')
+        ]);
+        const requests = [
+            ...(leaveRequests || []).map(request => ({ ...request, request_source: 'leave', request_type: request.leave_type || 'Leave' })),
+            ...(documentRequests || []).map(request => ({
+                ...request,
+                request_source: 'document',
+                request_type: request.doc_type || 'Document',
+                request_details: request.title || request.doc_type || 'Document request',
+                request_date: request.created_at,
+                request_description: request.description
+            }))
+        ].sort((first, second) => new Date(second.created_at || second.request_date || 0) - new Date(first.created_at || first.request_date || 0));
+        employeeRequestsCache = requests;
+
+        if (requests.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No employee requests found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = requests.map(req => {
+            const status = req.status || (req.request_source === 'document' ? 'Requested' : 'Pending');
+            let badgeClass = 'status-pending';
+            if (status === 'Approved' || status === 'Issued') badgeClass = 'status-active';
+            else if (status === 'Rejected') badgeClass = 'status-rejected';
+
+            const startStr = req.start_date ? formatDate(req.start_date) : '';
+            const endStr = req.end_date ? formatDate(req.end_date) : '';
+            const dateRange = startStr
+                ? (startStr === endStr ? startStr : `${startStr} to ${endStr}`)
+                : (req.request_date || req.created_at ? formatDate(req.request_date || req.created_at) : '-');
+            const isPending = req.request_source === 'document' ? status === 'Requested' : status === 'Pending';
+            const requestDetails = req.request_source === 'document'
+                ? (req.request_details || req.title || req.doc_type || 'Document request')
+                : 'Leave request';
+            const reason = req.request_source === 'document' ? (req.request_description || '-') : (req.reason || '-');
+
+            return `
+                <tr data-search-text="${escapeHtml([req.employee_name, req.employee_id, req.department, req.request_type, req.request_details, req.reason, req.request_description].filter(Boolean).join(' '))}">
+                    <td>
+                        <strong>${escapeHtml(req.employee_name || 'Employee')}</strong>
+                        <div style="font-size:11px; color:#6B7280;">ID: ${escapeHtml(req.employee_id || '-')}</div>
+                    </td>
+                    <td>${escapeHtml(req.department || '-')}</td>
+                    <td><span style="font-weight:600;">${escapeHtml(req.request_type)}</span><div style="font-size:11px;color:#6B7280;">${req.request_source === 'document' ? 'Document request' : 'Leave request'}</div></td>
+                    <td style="max-width:180px;">${escapeHtml(requestDetails)}</td>
+                    <td style="white-space:nowrap;">${escapeHtml(dateRange)}</td>
+                    <td>${req.request_source === 'document' ? '-' : escapeHtml(req.days_count || '1')}</td>
+                    <td style="max-width:200px; color:#4B5563;">${escapeHtml(reason)}</td>
+                    <td><span class="status-badge ${badgeClass}">${escapeHtml(status)}</span></td>
+                    <td style="max-width:160px; color:#6B7280; font-size:12px;">${escapeHtml(req.admin_remarks || '-')}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-primary btn-sm" onclick="openEmployeeRequestOnJobWebsite(${Number(req.id)}, '${req.request_source}')">View Details</button>
+                        ${isPending && req.request_source === 'leave' ? `
+                            <button class="btn btn-success btn-sm" style="margin-left:4px;" onclick="handleEmployeeRequestAction(${Number(req.id)}, 'Approved')">Approve</button>
+                            <button class="btn btn-danger btn-sm" style="margin-left:4px;" onclick="handleEmployeeRequestAction(${Number(req.id)}, 'Rejected')">Reject</button>
+                        ` : isPending ? `
+                            <button class="btn btn-success btn-sm" style="margin-left:4px;" onclick="handleDocumentRequestAction(${Number(req.id)}, 'Issued')">Issue</button>
+                            <button class="btn btn-danger btn-sm" style="margin-left:4px;" onclick="handleDocumentRequestAction(${Number(req.id)}, 'Rejected')">Reject</button>
+                        ` : `<span style="display:block;color:var(--text-muted);font-size:12px;margin-top:4px;">Completed</span>`}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state" style="color:#DC2626;">Failed to load employee requests: ${escapeHtml(err.message)}</td></tr>`;
+    } finally {
+        refreshEmployeeModuleSearch('employee-requests-table-body');
+    }
+}
+
+function openEmployeeRequestOnJobWebsite(id, source) {
+    if (!canAccessEmployeeStatusModules()) return;
+    const request = employeeRequestsCache.find(item => Number(item.id) === Number(id) && item.request_source === source);
+    if (!request) {
+        alert('This request is no longer available. Refresh the Employee Request module and try again.');
+        return;
+    }
+
+    const handoffId = window.crypto && typeof window.crypto.randomUUID === 'function'
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const payload = {
+        requestType: request.request_type || request.leave_type || request.doc_type || 'Employee request',
+        requestCategory: source === 'document' ? 'Document request' : 'Leave request',
+        requestId: request.id,
+        employeeName: request.employee_name || 'Employee',
+        employeeId: request.employee_id || '-',
+        department: request.department || '-',
+        details: source === 'document' ? (request.request_details || request.title || request.doc_type || '') : 'Leave request',
+        description: source === 'document' ? (request.request_description || '') : (request.reason || ''),
+        startDate: request.start_date || '',
+        endDate: request.end_date || '',
+        days: source === 'document' ? '' : (request.days_count || '1'),
+        requestedAt: request.request_date || request.created_at || '',
+        status: request.status || (source === 'document' ? 'Requested' : 'Pending'),
+        adminRemarks: request.admin_remarks || ''
+    };
+
+    const storageKey = `hrms-employee-request-${handoffId}`;
+    try {
+        window.sessionStorage.setItem(storageKey, JSON.stringify(payload));
+        const jobWebsite = new URL('JOB POSTING WEBSITE.html', window.location.href);
+        jobWebsite.searchParams.set('employeeRequest', handoffId);
+        window.location.assign(jobWebsite.href);
+    } catch (error) {
+        try {
+            window.sessionStorage.removeItem(storageKey);
+        } catch (cleanupError) {
+            console.error('Unable to clear the failed employee request handoff.', cleanupError);
+        }
+        alert(`Unable to open the Job Posting Website with this request: ${error.message}`);
+    }
+}
+
+async function handleEmployeeRequestAction(id, newStatus) {
+    if (!canAccessEmployeeStatusModules()) return;
+    const actionLabel = newStatus === 'Approved' ? 'approve' : 'reject';
+    const remarks = prompt(`Enter remarks for ${actionLabel}ing this request (optional):`, '');
+    if (remarks === null) return;
+
+    try {
+        await apiFetch(`/leave/${id}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                status: newStatus,
+                admin_remarks: remarks.trim()
+            })
+        });
+        alert(`Employee request ${newStatus.toLowerCase()} successfully.`);
+        await loadEmployeeRequests();
+    } catch (err) {
+        alert(`Failed to update request: ${err.message}`);
+    }
+}
+
+async function handleDocumentRequestAction(id, newStatus) {
+    if (!canAccessEmployeeStatusModules()) return;
+    const actionLabel = newStatus === 'Issued' ? 'mark this document request as issued' : 'reject this document request';
+    if (!confirm(`Are you sure you want to ${actionLabel}?`)) return;
+    try {
+        await apiFetch(`/documents/${id}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status: newStatus })
+        });
+        alert(`Document request ${newStatus.toLowerCase()} successfully.`);
+        await loadEmployeeRequests();
+    } catch (err) {
+        alert(`Failed to update document request: ${err.message}`);
+    }
+}
+
+let jobWebsitePostings = [];
+let jobWebsiteSettings = {};
+let editingJobPostingId = '';
+
+async function loadJobWebsiteAdminData() {
+    if (!canAccessEmployeeStatusModules()) return;
+    const tbody = document.getElementById('job-postings-table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Loading job listings...</td></tr>';
+    try {
+        const [postings, settings] = await Promise.all([
+            apiFetch('/job-postings/manage'),
+            apiFetch('/job-website/settings')
+        ]);
+        jobWebsitePostings = Array.isArray(postings) ? postings : [];
+        jobWebsiteSettings = settings || {};
+        renderJobWebsitePostings();
+        populateJobWebsiteSettings();
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state" style="color:#DC2626;">Failed to load Job Website controls: ${escapeHtml(error.message)}</td></tr>`;
+    }
+}
+
+function renderJobWebsitePostings() {
+    const tbody = document.getElementById('job-postings-table-body');
+    if (!tbody) return;
+    if (!jobWebsitePostings.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No job listings found. Add a listing above.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = jobWebsitePostings.map(job => `
+        <tr>
+            <td><strong>${escapeHtml(job.title)}</strong></td>
+            <td>${escapeHtml(job.company)}</td>
+            <td>${escapeHtml(job.sector)}</td>
+            <td>${escapeHtml(job.type)}<div style="font-size:11px;color:#6B7280;">${escapeHtml(job.level)}</div></td>
+            <td><span class="status-badge ${job.published ? 'status-active' : 'status-pending'}">${job.published ? 'Published' : 'Draft'}</span></td>
+            <td>${job.featured ? 'Yes' : 'No'}</td>
+            <td><span class="status-badge ${job.hiring === false ? 'status-pending' : 'status-active'}">${job.hiring === false ? 'Not Hiring' : 'Hiring'}</span></td>
+            <td style="white-space:nowrap;">
+                <button class="btn btn-primary btn-sm" type="button" onclick="editJobPosting('${escapeHtml(job.id)}')">Edit</button>
+                <button class="btn ${job.hiring === false ? 'btn-primary' : 'btn-danger'} btn-sm" type="button" style="margin-left:4px;" onclick="toggleJobHiring('${escapeHtml(job.id)}')">${job.hiring === false ? 'Reopen Hiring' : 'Mark Not Hiring'}</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function toggleJobHiring(id) {
+    if (!canAccessEmployeeStatusModules()) return;
+    const job = jobWebsitePostings.find(posting => posting.id === id);
+    if (!job) {
+        alert('Job listing not found. Refresh the module and try again.');
+        return;
+    }
+
+    try {
+        await apiFetch(`/job-postings/${encodeURIComponent(id)}/hiring`, {
+            method: 'PUT',
+            body: JSON.stringify({ hiring: job.hiring === false })
+        });
+        await loadJobWebsiteAdminData();
+    } catch (error) {
+        alert(`Failed to update hiring status: ${error.message}`);
+    }
+}
+
+function populateJobWebsiteSettings() {
+    const fields = {
+        'job-website-brand-name': jobWebsiteSettings.brandName || 'Toursphere',
+        'job-website-application-url': jobWebsiteSettings.applicationUrl || '',
+        'job-website-primary-color': jobWebsiteSettings.primaryColor || '#008ff0',
+        'job-website-accent-color': jobWebsiteSettings.accentColor || '#063777',
+        'job-website-background-color': jobWebsiteSettings.backgroundColor || '#f5fbff',
+        'job-website-text-color': jobWebsiteSettings.textColor || '#083777'
+    };
+    Object.entries(fields).forEach(([id, value]) => {
+        const field = document.getElementById(id);
+        if (field) field.value = value;
+    });
+}
+
+function resetJobPostingForm() {
+    const form = document.getElementById('job-posting-form');
+    if (form) form.reset();
+    editingJobPostingId = '';
+    document.getElementById('job-posting-id').value = '';
+    document.getElementById('job-posting-form-heading').textContent = 'Add Job Posting';
+    document.getElementById('job-posting-published').checked = true;
+    document.getElementById('job-posting-cancel-edit').hidden = true;
+    document.getElementById('job-posting-company').value = jobWebsiteSettings.brandName || 'Toursphere';
+}
+
+function editJobPosting(id) {
+    const job = jobWebsitePostings.find(posting => posting.id === id);
+    if (!job) {
+        alert('Job listing not found. Refresh the module and try again.');
+        return;
+    }
+    editingJobPostingId = job.id;
+    document.getElementById('job-posting-id').value = job.id;
+    document.getElementById('job-posting-title').value = job.title || '';
+    document.getElementById('job-posting-company').value = job.company || '';
+    document.getElementById('job-posting-sector').value = job.sector || '';
+    document.getElementById('job-posting-type').value = job.type || '';
+    document.getElementById('job-posting-level').value = job.level || '';
+    document.getElementById('job-posting-description').value = job.desc || '';
+    document.getElementById('job-posting-skills').value = (job.skills || []).join('\n');
+    document.getElementById('job-posting-tasks').value = (job.tasks || []).join('\n');
+    document.getElementById('job-posting-featured').checked = Boolean(job.featured);
+    document.getElementById('job-posting-published').checked = Boolean(job.published);
+    document.getElementById('job-posting-form-heading').textContent = `Edit Job Posting: ${job.title}`;
+    document.getElementById('job-posting-cancel-edit').hidden = false;
+    document.getElementById('job-posting-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function saveJobPosting(event) {
+    event.preventDefault();
+    if (!canAccessEmployeeStatusModules()) return;
+    const id = document.getElementById('job-posting-id').value;
+    const payload = {
+        title: document.getElementById('job-posting-title').value.trim(),
+        company: document.getElementById('job-posting-company').value.trim(),
+        sector: document.getElementById('job-posting-sector').value.trim(),
+        type: document.getElementById('job-posting-type').value.trim(),
+        level: document.getElementById('job-posting-level').value.trim(),
+        desc: document.getElementById('job-posting-description').value.trim(),
+        skills: document.getElementById('job-posting-skills').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean),
+        tasks: document.getElementById('job-posting-tasks').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean),
+        featured: document.getElementById('job-posting-featured').checked,
+        published: document.getElementById('job-posting-published').checked
+    };
+    try {
+        await apiFetch(id ? `/job-postings/${encodeURIComponent(id)}` : '/job-postings', {
+            method: id ? 'PUT' : 'POST',
+            body: JSON.stringify(payload)
+        });
+        alert(id ? 'Job posting updated.' : 'Job posting created.');
+        resetJobPostingForm();
+        await loadJobWebsiteAdminData();
+    } catch (error) {
+        alert(`Failed to save job posting: ${error.message}`);
+    }
+}
+
+async function saveJobWebsiteSettings(event) {
+    event.preventDefault();
+    if (!canAccessEmployeeStatusModules()) return;
+    const payload = {
+        brandName: document.getElementById('job-website-brand-name').value.trim(),
+        applicationUrl: document.getElementById('job-website-application-url').value.trim(),
+        primaryColor: document.getElementById('job-website-primary-color').value,
+        accentColor: document.getElementById('job-website-accent-color').value,
+        backgroundColor: document.getElementById('job-website-background-color').value,
+        textColor: document.getElementById('job-website-text-color').value
+    };
+    try {
+        const result = await apiFetch('/job-website/settings', {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+        });
+        jobWebsiteSettings = result.settings || payload;
+        populateJobWebsiteSettings();
+        alert('Job Website settings saved. Refresh the public site to see the changes.');
+    } catch (error) {
+        alert(`Failed to save Job Website settings: ${error.message}`);
     }
 }
 
@@ -4012,8 +4669,9 @@ function viewEmployee(empId) {
         ['resume', 'resume', 'employee-resume-preview', 'Resume'],
         ['sssPhoto', 'sss-photo', 'employee-sss-photo-preview', 'SSS Document Picture'],
         ['pagIbigPhoto', 'pag-ibig-photo', 'employee-pag-ibig-photo-preview', 'Pag-IBIG Document Picture'],
-        ['nbiPhoto', 'nbi-photo', 'employee-nbi-photo-preview', 'NBI Document Picture'],
-        ['healthCardPhoto', 'health-card-photo', 'employee-health-card-photo-preview', 'Health Card Picture'],
+        ['medicalDocument', 'medical-document', 'employee-medical-document-preview', 'Medical Document'],
+        ['nbiPhoto', 'nbi-photo', 'employee-nbi-photo-preview', 'NBI Document'],
+        ['healthCardPhoto', 'health-card-photo', 'employee-health-card-photo-preview', 'Health Card'],
         ['psaPhoto', 'psa-photo', 'employee-psa-photo-preview', 'PSA Picture'],
         ['contractSignedPhoto', 'contract-signed-photo', 'employee-contract-signed-photo-preview', 'Signed Contract Picture']
     ];
@@ -4075,7 +4733,7 @@ async function loadEmployeeDocumentPreview(employeeId, documentType, targetId, l
             link.href = imageUrl;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            link.textContent = 'Open PDF resume';
+            link.textContent = `Open ${label} PDF`;
             link.style.cssText = 'color:var(--primary);font-weight:700;text-decoration:underline;';
             preview.replaceChildren(link);
             return;
@@ -4123,8 +4781,21 @@ async function saveEmployee() {
         middle_name: document.getElementById('emp-middle-name').value.trim()
     };
 
+    if (!payload.name) {
+        payload.name = [payload.first_name, payload.middle_name, payload.last_name].filter(Boolean).join(' ');
+    }
     if (!payload.employee_id || !payload.name || !payload.email) {
         alert('Employee ID, Name, and Email are required.');
+        return;
+    }
+
+    const normName = payload.name.trim().toLowerCase().replace(/\s+/g, ' ');
+    const isDuplicate = (employeeRecordsCache || []).some(emp =>
+        Number(emp.id) !== Number(editingEmployeeId) &&
+        emp.name && emp.name.trim().toLowerCase().replace(/\s+/g, ' ') === normName
+    );
+    if (isDuplicate) {
+        alert('An employee with this name already exists in Employee Records. Duplicate employee names are not allowed across any module.');
         return;
     }
 
@@ -4163,6 +4834,244 @@ async function deleteEmployee(id) {
 
 // ================= APPLICANT MANAGEMENT =================
 let applicantRecords = [];
+let recruitmentTrackingApplicants = [];
+let recruitmentTrackingInterviews = [];
+const resumeScreeningResults = new Map();
+const resumeScreeningInProgress = new Set();
+let activeResumeScreeningId = null;
+let pdfJsLoadPromise = null;
+
+const RESUME_POSITION_REQUIREMENTS = [
+    {
+        position: 'Driver',
+        requirements: [
+            { label: 'At least 25 years old', required: true, test: (text, age) => age !== null && age >= 25 },
+            { label: 'Professional Driver’s License', required: true, patterns: [/professional.{0,30}driver'?s?.{0,15}licen[cs]e/i, /professional.{0,20}driving licen[cs]e/i] },
+            { label: 'License Code B1', required: true, patterns: [/\b(?:code|class|category)\s*B1\b/i, /\bB1\b.{0,25}(?:driver|licen[cs]e)/i] },
+            { label: 'Safe driving record and traffic-rule knowledge', required: true, patterns: [/safe driving record|clean driving record|accident[- ]free|defensive driving|traffic (?:rules|laws)/i] },
+            { label: 'Vehicle safety checks or basic vehicle care', required: true, patterns: [/vehicle (?:safety )?(?:check|inspection|maintenance|care)|pre[- ]trip inspection|basic vehicle care/i] }
+        ]
+    },
+    {
+        position: 'Staff',
+        requirements: [
+            { label: 'At least 20 years old', required: true, test: (text, age) => age !== null && age >= 20 },
+            { label: 'High school graduate or equivalent', required: true, patterns: [/high school|secondary school|senior high|ged\b|secondary education/i] },
+            { label: 'Communication skills', required: true, patterns: [/communication skills|communicat(?:e|ion)|interpersonal skills/i] },
+            { label: 'Teamwork or collaboration skills', required: true, patterns: [/teamwork|team player|collaborat(?:e|ion)|worked with a team/i] },
+            { label: 'Flexible shifts or daily operations support', required: true, patterns: [/flexible shifts?|shift work|daily operations|operations support|operational support/i] }
+        ]
+    },
+    {
+        position: 'Cashier',
+        requirements: [
+            { label: 'At least 20 years old', required: true, test: (text, age) => age !== null && age >= 20 },
+            { label: 'High school graduate or equivalent', required: true, patterns: [/high school|secondary school|senior high|ged\b|secondary education/i] },
+            { label: 'Basic math, cash handling, or transaction accuracy', required: true, patterns: [/basic math|mathematical|cash handling|cashier experience|cash transactions|transaction accuracy|point[- ]of[- ]sale|pos system/i] },
+            { label: 'Customer service skills', required: true, patterns: [/customer service|customer support|client service|guest service/i] },
+            { label: 'Point-of-sale experience (advantage)', required: false, patterns: [/point[- ]of[- ]sale|pos system|pos terminal/i] }
+        ]
+    },
+    {
+        position: 'Team Leader',
+        requirements: [
+            { label: 'At least 20 years old', required: true, test: (text, age) => age !== null && age >= 20 },
+            { label: 'Experience guiding, leading, or supervising a team', required: true, patterns: [/team lead(?:er|ership)?|supervis(?:e|ed|or|ion)|led a team|team management|staff management/i] },
+            { label: 'Communication skills', required: true, patterns: [/communication skills|communicat(?:e|ion)|interpersonal skills/i] },
+            { label: 'Organization skills', required: true, patterns: [/organi[sz](?:e|ation|ational|ing)|planning skills/i] },
+            { label: 'Problem-solving skills', required: true, patterns: [/problem[- ]solving|resolved (?:issues|problems)|troubleshoot/i] },
+            { label: 'Shift coordination or team support', required: true, patterns: [/coordinate(?:d|s)? shifts?|shift scheduling|supported team members|coordinat(?:e|ion) of (?:a )?team/i] },
+            { label: 'Related operations experience (advantage)', required: false, patterns: [/operations experience|operations management|operational experience/i] }
+        ]
+    }
+];
+
+function getApplicantAge(applicant) {
+    const recordedAge = Number(applicant.age);
+    if (Number.isFinite(recordedAge) && recordedAge > 0) return Math.floor(recordedAge);
+    if (!applicant.date_of_birth) return null;
+    const birthDate = new Date(`${applicant.date_of_birth}T00:00:00`);
+    if (Number.isNaN(birthDate.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age--;
+    return age >= 0 ? age : null;
+}
+
+function loadResumePdfJs() {
+    if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        return Promise.resolve(window.pdfjsLib);
+    }
+    if (!pdfJsLoadPromise) {
+        pdfJsLoadPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+            script.async = true;
+            script.onload = () => {
+                if (!window.pdfjsLib) {
+                    pdfJsLoadPromise = null;
+                    reject(new Error('The PDF reader could not be initialized. Check your connection and try again.'));
+                    return;
+                }
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                resolve(window.pdfjsLib);
+            };
+            script.onerror = () => {
+                pdfJsLoadPromise = null;
+                script.remove();
+                reject(new Error('The PDF reader could not be loaded. Check your connection and try again.'));
+            };
+            document.head.appendChild(script);
+        });
+    }
+    return pdfJsLoadPromise;
+}
+
+async function extractApplicantResumeText(applicantId) {
+    const response = await fetch(window.getApiUrl(`/applicants/${applicantId}/resume`), {
+        headers: authHeaders(),
+        cache: 'no-store'
+    });
+    if (!response.ok) throw new Error(`Unable to load the resume (HTTP ${response.status}).`);
+    const pdfjs = await loadResumePdfJs();
+    const document = await pdfjs.getDocument({ data: await response.arrayBuffer() }).promise;
+    const textPages = [];
+    const pagesToRead = Math.min(document.numPages, 50);
+    for (let pageNumber = 1; pageNumber <= pagesToRead; pageNumber++) {
+        const page = await document.getPage(pageNumber);
+        const content = await page.getTextContent();
+        textPages.push(content.items.map(item => typeof item.str === 'string' ? item.str : '').join(' '));
+    }
+    const text = textPages.join('\n').replace(/\s+/g, ' ').trim();
+    if (!text) throw new Error('No searchable text was found in this PDF. It may be a scanned image; review the resume manually.');
+    return { text, totalPages: document.numPages, scannedPages: pagesToRead };
+}
+
+function evaluateResumeQualifications(applicant, text) {
+    const age = getApplicantAge(applicant);
+    const searchableText = text.replace(/[’‘]/g, "'").replace(/[–—]/g, '-');
+    return RESUME_POSITION_REQUIREMENTS.map(position => {
+        const checks = position.requirements.map(requirement => {
+            const passed = requirement.test
+                ? requirement.test(searchableText, age)
+                : requirement.patterns.some(pattern => pattern.test(searchableText));
+            return { label: requirement.label, required: requirement.required, passed };
+        });
+        const requiredChecks = checks.filter(check => check.required);
+        return {
+            position: position.position,
+            qualified: requiredChecks.every(check => check.passed),
+            checks
+        };
+    });
+}
+
+function renderResumeScreeningReport(applicant, result) {
+    const report = document.getElementById('resume-screening-report');
+    if (!report) return;
+    if (result.error) {
+        report.innerHTML = `<p class="empty-state" style="color:#DC2626;">Resume scan failed: ${escapeHtml(result.error)}</p>`;
+        return;
+    }
+    const appliedResult = result.positions.find(item => item.position.toLowerCase() === String(applicant.position || '').trim().toLowerCase());
+    const qualifiedPositions = result.positions.filter(item => item.qualified).map(item => item.position);
+    const decision = appliedResult
+        ? (appliedResult.qualified ? 'Qualified' : 'Not qualified based on resume evidence')
+        : 'Applied position not found in screening criteria';
+    const statusClass = appliedResult && appliedResult.qualified ? 'qualified' : 'not-qualified';
+    const positionReports = result.positions.map(position => `
+        <div class="resume-screening-position">
+            <h4>${escapeHtml(position.position)} — <span class="resume-screening-badge ${position.qualified ? 'qualified' : 'not-qualified'}">${position.qualified ? 'Qualified' : 'Not qualified'}</span></h4>
+            <ul>${position.checks.map(check => `
+                <li class="${check.passed ? 'evidence-found' : 'evidence-missing'}">
+                    ${check.passed ? 'Evidence found' : 'Not found in resume'}: ${escapeHtml(check.label)}${check.required ? '' : ' (optional)'}
+                </li>
+            `).join('')}</ul>
+        </div>
+    `).join('');
+    const pageNote = result.totalPages > result.scannedPages
+        ? `<p>Only the first ${result.scannedPages} of ${result.totalPages} pages were scanned.</p>`
+        : '';
+    report.innerHTML = `
+        <div class="card-header">
+            <div>
+                <h3>Screening Results: ${escapeHtml(applicant.name)}</h3>
+                <small style="color:#64748B;">Applied for ${escapeHtml(applicant.position || 'Not specified')}</small>
+            </div>
+            <span class="resume-screening-badge ${statusClass}">${escapeHtml(decision)}</span>
+        </div>
+        <p><strong>Positions with all required evidence:</strong> ${escapeHtml(qualifiedPositions.join(', ') || 'None identified')}</p>
+        <p><small>Age is checked using the applicant's submitted age/date of birth. Other criteria are checked against searchable PDF text. Missing evidence is not proof that the applicant lacks a qualification.</small></p>
+        ${pageNote}
+        ${positionReports}
+    `;
+}
+
+function renderResumeScreeningRows() {
+    const tbody = document.getElementById('resume-screening-table-body');
+    if (!tbody) return;
+    if (!applicantRecords.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No applicants are available for screening.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = applicantRecords.map(applicant => {
+        const id = Number(applicant.id);
+        const result = resumeScreeningResults.get(id);
+        const qualifiedPositions = result && !result.error
+            ? result.positions.filter(position => position.qualified).map(position => position.position).join(', ') || 'None identified'
+            : 'Not screened';
+        const appliedResult = result && !result.error
+            ? result.positions.find(position => position.position.toLowerCase() === String(applicant.position || '').trim().toLowerCase())
+            : null;
+        const decision = result
+            ? (result.error ? 'Scan failed' : appliedResult ? (appliedResult.qualified ? 'Qualified' : 'Not qualified') : 'Review position')
+            : 'Not screened';
+        const badgeClass = result && !result.error && appliedResult && appliedResult.qualified
+            ? 'qualified'
+            : result && !result.error ? 'not-qualified' : 'pending';
+        const actionLabel = resumeScreeningInProgress.has(id) ? 'Scanning...' : result && !result.error ? 'Scan Again' : 'Scan Resume';
+        const errorMessage = result && result.error ? `<small style="display:block;color:#B91C1C;">${escapeHtml(result.error)}</small>` : '';
+        return `
+            <tr>
+                <td><button type="button" class="candidate-name-link" onclick="openApplicantDetails(${id})">${escapeHtml(applicant.name)}</button></td>
+                <td>${escapeHtml(applicant.position || 'Not specified')}</td>
+                <td>${escapeHtml(qualifiedPositions)}</td>
+                <td><span class="resume-screening-badge ${badgeClass}">${escapeHtml(decision)}</span>${errorMessage}</td>
+                <td><button type="button" class="btn btn-primary" onclick="scanApplicantResume(${id})" ${!applicant.resume_path || resumeScreeningInProgress.has(id) ? 'disabled' : ''} title="${applicant.resume_path ? 'Scan the submitted PDF resume' : 'No resume uploaded'}">${actionLabel}</button></td>
+            </tr>
+        `;
+    }).join('');
+    if (activeResumeScreeningId !== null) {
+        const activeApplicant = applicantRecords.find(applicant => Number(applicant.id) === activeResumeScreeningId);
+        const activeResult = resumeScreeningResults.get(activeResumeScreeningId);
+        if (activeApplicant && activeResult) renderResumeScreeningReport(activeApplicant, activeResult);
+    }
+}
+
+async function scanApplicantResume(applicantId) {
+    const applicant = applicantRecords.find(record => Number(record.id) === Number(applicantId));
+    if (!applicant || !applicant.resume_path || resumeScreeningInProgress.has(Number(applicantId))) return;
+    const id = Number(applicantId);
+    activeResumeScreeningId = id;
+    resumeScreeningInProgress.add(id);
+    renderResumeScreeningRows();
+    const report = document.getElementById('resume-screening-report');
+    if (report) report.innerHTML = '<p class="empty-state">Extracting resume text and checking position qualifications...</p>';
+    try {
+        const extracted = await extractApplicantResumeText(id);
+        resumeScreeningResults.set(id, {
+            positions: evaluateResumeQualifications(applicant, extracted.text),
+            totalPages: extracted.totalPages,
+            scannedPages: extracted.scannedPages
+        });
+    } catch (error) {
+        resumeScreeningResults.set(id, { error: error.message || 'An unexpected error occurred while scanning the resume.' });
+    } finally {
+        resumeScreeningInProgress.delete(id);
+        renderResumeScreeningRows();
+    }
+}
 
 function renderApplicantRows(applicants, showComments = false) {
     return applicants.map(app => {
@@ -4184,6 +5093,7 @@ async function loadApplicants() {
     try {
         const applicants = await apiFetch('/applicants');
         applicantRecords = applicants || [];
+        renderResumeScreeningRows();
         const notQualifiedApplicants = applicantRecords.filter(app => app.status === 'Rejected');
         const pipelineApplicants = applicantRecords.filter(app =>
             !['Rejected', 'Hired', 'Interviewing'].includes(app.status)
@@ -4197,6 +5107,114 @@ async function loadApplicants() {
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="3" class="empty-state" style="color:#DC2626;">Failed to load applicants: ${escapeHtml(err.message)}</td></tr>`;
         notQualifiedTbody.innerHTML = `<tr><td colspan="4" class="empty-state" style="color:#DC2626;">Failed to load applicants: ${escapeHtml(err.message)}</td></tr>`;
+        const screeningTbody = document.getElementById('resume-screening-table-body');
+        if (screeningTbody) screeningTbody.innerHTML = `<tr><td colspan="5" class="empty-state" style="color:#DC2626;">Failed to load applicants: ${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function getRecruitmentTrackingProgress(applicant, interviews) {
+    if (applicant.status === 'Hired') {
+        return { stage: 'Hired', activity: 'Applicant hired' };
+    }
+    if (applicant.status === 'Rejected') {
+        return { stage: 'Not Qualified', activity: 'Marked as not qualified' };
+    }
+
+    const finalInterview = interviews.find(interview => interview.stage === 'Final Interview');
+    if (finalInterview) {
+        return {
+            stage: 'Final Interview',
+            activity: `${finalInterview.status || 'Scheduled'} - ${formatInterviewDateTime(finalInterview.scheduled_at)}`
+        };
+    }
+
+    const firstInterview = interviews.find(interview => interview.stage === 'First Interview');
+    if (firstInterview?.status === 'Completed') {
+        return {
+            stage: 'Ready for Final Interview',
+            activity: `First interview passed - ${formatInterviewDateTime(firstInterview.scheduled_at)}`
+        };
+    }
+    if (firstInterview) {
+        const availability = firstInterview.availability_response
+            ? ` - Availability: ${firstInterview.availability_response}`
+            : '';
+        return {
+            stage: 'First Interview',
+            activity: `${firstInterview.status || 'Scheduled'}${availability} - ${formatInterviewDateTime(firstInterview.scheduled_at)}`
+        };
+    }
+    if (applicant.status === 'Interviewing') {
+        return { stage: 'Ready for First Interview', activity: 'Screening approved; awaiting interview scheduling' };
+    }
+    return { stage: 'Applicant Review', activity: 'Awaiting application review' };
+}
+
+function renderRecruitmentTracking() {
+    const tbody = document.getElementById('recruitment-tracking-table-body');
+    if (!tbody) return;
+
+    const search = (document.getElementById('recruitment-tracking-search')?.value || '').trim().toLowerCase();
+    const selectedStage = document.getElementById('recruitment-tracking-stage-filter')?.value || '';
+    const rows = recruitmentTrackingApplicants.map(applicant => {
+        const interviews = recruitmentTrackingInterviews
+            .filter(interview => Number(interview.applicant_id) === Number(applicant.id))
+            .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime());
+        return { applicant, interviews, progress: getRecruitmentTrackingProgress(applicant, interviews) };
+    });
+
+    const interviewStages = new Set([
+        'Ready for First Interview',
+        'First Interview',
+        'Ready for Final Interview',
+        'Final Interview'
+    ]);
+    document.getElementById('tracking-total-count').textContent = String(rows.length);
+    document.getElementById('tracking-review-count').textContent = String(rows.filter(row => row.progress.stage === 'Applicant Review').length);
+    document.getElementById('tracking-interview-count').textContent = String(rows.filter(row => interviewStages.has(row.progress.stage)).length);
+    document.getElementById('tracking-hired-count').textContent = String(rows.filter(row => row.progress.stage === 'Hired').length);
+    document.getElementById('tracking-not-qualified-count').textContent = String(rows.filter(row => row.progress.stage === 'Not Qualified').length);
+
+    const filteredRows = rows
+        .filter(({ applicant, progress }) => !selectedStage || progress.stage === selectedStage)
+        .filter(({ applicant }) => !search || [applicant.name, applicant.position, applicant.email]
+            .some(value => String(value || '').toLowerCase().includes(search)))
+        .sort((a, b) => new Date(b.applicant.applied_date).getTime() - new Date(a.applicant.applied_date).getTime());
+
+    tbody.innerHTML = filteredRows.length
+        ? filteredRows.map(({ applicant, progress }) => {
+            const stageClass = ['Applicant Review', 'Not Qualified'].includes(progress.stage) ? 'status-pending' : 'status-active';
+            return `
+                <tr>
+                    <td><button type="button" class="candidate-name-link" onclick="openApplicantDetails(${Number(applicant.id)})">${escapeHtml(applicant.name)}</button></td>
+                    <td>${escapeHtml(applicant.position || 'Not specified')}</td>
+                    <td>${escapeHtml(formatDate(applicant.applied_date))}</td>
+                    <td><span class="status-badge ${stageClass}">${escapeHtml(progress.stage)}</span></td>
+                    <td>${escapeHtml(applicant.status === 'Rejected' ? 'Not Qualified' : applicant.status || 'New')}</td>
+                    <td>${escapeHtml(progress.activity)}</td>
+                </tr>
+            `;
+        }).join('')
+        : `<tr><td colspan="6" class="empty-state">No applicants match the selected search or stage.</td></tr>`;
+}
+
+async function loadRecruitmentTracking() {
+    const tbody = document.getElementById('recruitment-tracking-table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Loading recruitment progress...</td></tr>';
+
+    try {
+        const [applicants, interviews] = await Promise.all([
+            apiFetch('/applicants'),
+            apiFetch('/interviews')
+        ]);
+        recruitmentTrackingApplicants = Array.isArray(applicants) ? applicants : [];
+        recruitmentTrackingInterviews = Array.isArray(interviews) ? interviews : [];
+        renderRecruitmentTracking();
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state" style="color:#DC2626;">Failed to load recruitment tracking: ${escapeHtml(error.message)}</td></tr>`;
+        ['tracking-total-count', 'tracking-review-count', 'tracking-interview-count', 'tracking-hired-count', 'tracking-not-qualified-count']
+            .forEach(id => document.getElementById(id).textContent = '—');
     }
 }
 
@@ -4264,11 +5282,12 @@ async function openApplicantDetails(id, source = 'applicants') {
         <div class="candidate-photo-preview"><span>Resume</span><div class="candidate-photo-frame" id="applicant-resume-preview">${applicant.resume_path ? 'Loading document...' : 'Not uploaded'}</div></div>
         <div class="candidate-photo-preview"><span>SSS Document Picture</span><div class="candidate-photo-frame" id="applicant-sss-photo-preview">${applicant.sss_photo_path ? 'Loading image...' : 'Not uploaded'}</div></div>
         <div class="candidate-photo-preview"><span>Pag-IBIG Document Picture</span><div class="candidate-photo-frame" id="applicant-pag-ibig-photo-preview">${applicant.pag_ibig_photo_path ? 'Loading image...' : 'Not uploaded'}</div></div>
-        <div class="candidate-photo-preview"><span>NBI Document Picture</span><div class="candidate-photo-frame" id="applicant-nbi-photo-preview">${applicant.nbi_photo_path ? 'Loading image...' : 'Not uploaded'}</div></div>
-        <div class="candidate-photo-preview"><span>Health Card Picture</span><div class="candidate-photo-frame" id="applicant-health-card-photo-preview">${applicant.health_card_photo_path ? 'Loading image...' : 'Not uploaded'}</div></div>
-        <div class="candidate-photo-preview"><span>PSA Picture</span><div class="candidate-photo-frame" id="applicant-psa-photo-preview">${applicant.psa_photo_path ? 'Loading image...' : 'Not uploaded'}</div></div>
+        ${applicant.nbi_photo_path ? `<div class="candidate-photo-preview"><span>NBI Document Picture</span><div class="candidate-photo-frame" id="applicant-nbi-photo-preview">Loading image...</div></div>` : ''}
+        ${applicant.health_card_photo_path ? `<div class="candidate-photo-preview"><span>Health Card Picture</span><div class="candidate-photo-frame" id="applicant-health-card-photo-preview">Loading image...</div></div>` : ''}
+        ${applicant.psa_photo_path ? `<div class="candidate-photo-preview"><span>PSA Picture</span><div class="candidate-photo-frame" id="applicant-psa-photo-preview">Loading image...</div></div>` : ''}
     `;
-    const commentsBox = source === 'interview-schedule' || applicant.status === 'Rejected' ? '' : `
+    const isInterviewSource = source === 'interview-schedule' || source === 'final-interview';
+    const commentsBox = isInterviewSource || applicant.status === 'Rejected' ? '' : `
         <div id="applicant-rejection-form-${Number(applicant.id)}" hidden>
             <div class="form-group" style="margin-top:18px; margin-bottom:0;">
                 <label for="rejection-comments">Comment</label>
@@ -4279,7 +5298,7 @@ async function openApplicantDetails(id, source = 'applicants') {
             </div>
         </div>
     `;
-    const decisionActions = source === 'interview-schedule' || applicant.status === 'Rejected' ? '' : `
+    const decisionActions = isInterviewSource || applicant.status === 'Rejected' ? '' : `
         <div class="candidate-decision-actions">
             <button type="button" class="btn btn-danger" onclick="showApplicantRejectionForm(${Number(applicant.id)})">Not Qualified</button>
             <button type="button" class="btn btn-primary" onclick="recordApplicantDecision(${Number(applicant.id)}, 'Interviewing')"><i class="fa-solid fa-arrow-right"></i> Proceed to Interview</button>
@@ -4483,6 +5502,17 @@ async function saveApplicant() {
 
     const fullName = [firstName, middleName, surname].filter(Boolean).join(' ');
 
+    const normName = fullName.trim().toLowerCase().replace(/\s+/g, ' ');
+    const isDuplicate = (applicantRecords || []).some(a =>
+        a.name && a.name.trim().toLowerCase().replace(/\s+/g, ' ') === normName
+    ) || (employeeRecordsCache || []).some(e =>
+        e.name && e.name.trim().toLowerCase().replace(/\s+/g, ' ') === normName
+    );
+    if (isDuplicate) {
+        alert('A person with this name already exists in Employee or Applicant records. Duplicate employee names are not allowed across any module.');
+        return;
+    }
+
     const payload = {
         first_name: firstName,
         middle_name: middleName,
@@ -4518,6 +5548,15 @@ async function saveApplicant() {
 }
 
 async function hireApplicant(id) {
+    const app = (applicantRecords || []).find(a => Number(a.id) === Number(id));
+    if (app && app.name) {
+        const norm = app.name.trim().toLowerCase().replace(/\s+/g, ' ');
+        const isDup = (employeeRecordsCache || []).some(e => e.name && e.name.trim().toLowerCase().replace(/\s+/g, ' ') === norm);
+        if (isDup) {
+            alert('Cannot hire applicant: An employee with this name already exists in Employee Records. Duplicate employee names are not allowed across any module.');
+            return;
+        }
+    }
     if (!confirm('Move this applicant to employees? This will also create their portal login and an onboarding checklist.')) return;
     try {
         const data = await apiFetch(`/applicants/${id}/hire`, { method: 'POST' });
@@ -4565,49 +5604,146 @@ function formatInterviewDateTime(value) {
 async function loadInterviews() {
     const tbody = document.getElementById('interview-table-body');
     const outcomeTbody = document.getElementById('interview-outcome-table-body');
+    const firstPendingTbody = document.getElementById('first-interview-pending-table-body');
+    const finalTbody = document.getElementById('final-interview-table-body');
+    const finalOutcomeTbody = document.getElementById('final-interview-outcome-table-body');
+    const finalPendingTbody = document.getElementById('final-interview-pending-table-body');
     if (!tbody || !outcomeTbody) return;
     const currentUser = getCurrentUser();
     const canUpdateInterviewStatus = currentUser?.role === 'hr'
         || (currentUser?.email || '').trim().toLowerCase() === 'phnhes@gmail.com';
     const statusColumnCount = canUpdateInterviewStatus ? 7 : 6;
+    const firstInterviewColumnCount = statusColumnCount + 1;
     document.getElementById('interview-status-header').hidden = !canUpdateInterviewStatus;
     document.getElementById('interview-outcome-status-header').hidden = !canUpdateInterviewStatus;
+    const finalStatusHeader = document.getElementById('final-interview-status-header');
+    if (finalStatusHeader) finalStatusHeader.hidden = !canUpdateInterviewStatus;
+    const finalOutcomeStatusHeader = document.getElementById('final-interview-outcome-status-header');
+    if (finalOutcomeStatusHeader) finalOutcomeStatusHeader.hidden = !canUpdateInterviewStatus;
     try {
-        const interviews = await apiFetch('/interviews');
+        const [interviews, applicants] = await Promise.all([
+            apiFetch('/interviews'),
+            apiFetch('/applicants')
+        ]);
         const allInterviews = interviews || [];
-        const outcomeStatuses = ['Did Not Pass the Interview', 'No Show'];
-        const outcomeInterviews = allInterviews.filter(interview => outcomeStatuses.includes(interview.status));
-        const activeInterviews = allInterviews.filter(interview => !outcomeStatuses.includes(interview.status));
-        if (activeInterviews.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="${statusColumnCount}" class="empty-state">No interviews scheduled.</td></tr>`;
-        } else {
-            tbody.innerHTML = renderInterviewRows(activeInterviews, canUpdateInterviewStatus, canUpdateInterviewStatus);
+        applicantRecords = applicants || [];
+        const outcomeStatuses = ['Completed', 'Did Not Pass the Interview', 'No Show'];
+
+        const firstInterviews = allInterviews.filter(interview => (interview.stage || 'First Interview') === 'First Interview');
+        const firstOutcomeInterviews = firstInterviews.filter(interview => outcomeStatuses.includes(interview.status));
+        const firstActiveInterviews = firstInterviews.filter(interview => !outcomeStatuses.includes(interview.status));
+
+        const finalInterviews = allInterviews.filter(interview => (interview.stage || 'First Interview') === 'Final Interview');
+        const finalOutcomeInterviews = finalInterviews.filter(interview => outcomeStatuses.includes(interview.status));
+        const finalActiveInterviews = finalInterviews.filter(interview => !outcomeStatuses.includes(interview.status));
+        const applicantsWithFinalInterview = new Set(finalInterviews.map(interview => Number(interview.applicant_id)));
+        const firstInterviewByApplicant = new Map(
+            firstInterviews
+                .filter(interview => interview.status === 'Completed')
+                .map(interview => [Number(interview.applicant_id), interview])
+        );
+        const finalInterviewCandidates = applicantRecords.filter(applicant =>
+            applicant.status === 'Interviewing'
+            && firstInterviewByApplicant.has(Number(applicant.id))
+            && !applicantsWithFinalInterview.has(Number(applicant.id))
+        );
+        const applicantsWithFirstInterview = new Set(firstInterviews.map(interview => Number(interview.applicant_id)));
+        const firstInterviewCandidates = applicantRecords.filter(applicant =>
+            applicant.status === 'Interviewing'
+            && !applicantsWithFirstInterview.has(Number(applicant.id))
+        );
+
+        if (firstPendingTbody) {
+            firstPendingTbody.innerHTML = firstInterviewCandidates.length
+                ? firstInterviewCandidates.map(applicant => `
+                    <tr>
+                        <td><button type="button" class="candidate-name-link" onclick="beginApplicantInterview(${Number(applicant.id)})">${escapeHtml(applicant.name)}</button></td>
+                        <td>${escapeHtml(applicant.position || 'Not specified')}</td>
+                        <td>${escapeHtml(formatDate(applicant.applied_date))}</td>
+                        <td><button type="button" class="btn btn-sm btn-primary" onclick="beginApplicantInterview(${Number(applicant.id)})">Schedule First Interview</button></td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="4" class="empty-state">No applicants are awaiting first interview scheduling.</td></tr>`;
         }
 
-        outcomeTbody.innerHTML = outcomeInterviews.length
-            ? renderInterviewRows(outcomeInterviews, false, canUpdateInterviewStatus)
-            : `<tr><td colspan="${statusColumnCount}" class="empty-state">No applicants did not pass or miss their interview.</td></tr>`;
+        if (finalPendingTbody) {
+            finalPendingTbody.innerHTML = finalInterviewCandidates.length
+                ? finalInterviewCandidates.map(applicant => {
+                    const firstInterview = firstInterviewByApplicant.get(Number(applicant.id));
+                    return `
+                        <tr>
+                            <td><button type="button" class="candidate-name-link" onclick="beginFinalInterview(${Number(applicant.id)})">${escapeHtml(applicant.name)}</button></td>
+                            <td>${escapeHtml(applicant.position || 'Not specified')}</td>
+                            <td>${escapeHtml(formatInterviewDateTime(firstInterview.scheduled_at))}</td>
+                            <td><button type="button" class="btn btn-sm btn-primary" onclick="beginFinalInterview(${Number(applicant.id)})">Schedule Final Interview</button></td>
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="4" class="empty-state">No applicants are awaiting final interview scheduling.</td></tr>`;
+        }
+
+        if (firstActiveInterviews.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="${firstInterviewColumnCount}" class="empty-state">No interviews scheduled.</td></tr>`;
+        } else {
+            tbody.innerHTML = renderInterviewRows(firstActiveInterviews, canUpdateInterviewStatus, canUpdateInterviewStatus, 'interview-schedule', true);
+        }
+
+        outcomeTbody.innerHTML = firstOutcomeInterviews.length
+            ? renderInterviewRows(firstOutcomeInterviews, false, canUpdateInterviewStatus, 'interview-schedule', true)
+            : `<tr><td colspan="${firstInterviewColumnCount}" class="empty-state">No first interview outcomes have been recorded.</td></tr>`;
+
+        if (finalTbody) {
+            if (finalActiveInterviews.length === 0) {
+                finalTbody.innerHTML = `<tr><td colspan="${statusColumnCount}" class="empty-state">No final interviews scheduled.</td></tr>`;
+            } else {
+                finalTbody.innerHTML = renderInterviewRows(finalActiveInterviews, canUpdateInterviewStatus, canUpdateInterviewStatus, 'final-interview');
+            }
+        }
+
+        if (finalOutcomeTbody) {
+            finalOutcomeTbody.innerHTML = finalOutcomeInterviews.length
+                ? renderInterviewRows(finalOutcomeInterviews, false, canUpdateInterviewStatus, 'final-interview')
+                : `<tr><td colspan="${statusColumnCount}" class="empty-state">No final interview outcomes have been recorded.</td></tr>`;
+        }
     } catch (error) {
-        tbody.innerHTML = `<tr><td colspan="${statusColumnCount}" class="empty-state" style="color:#DC2626;">Failed to load interviews: ${escapeHtml(error.message)}</td></tr>`;
-        outcomeTbody.innerHTML = `<tr><td colspan="${statusColumnCount}" class="empty-state" style="color:#DC2626;">Failed to load interview outcomes: ${escapeHtml(error.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${firstInterviewColumnCount}" class="empty-state" style="color:#DC2626;">Failed to load interviews: ${escapeHtml(error.message)}</td></tr>`;
+        outcomeTbody.innerHTML = `<tr><td colspan="${firstInterviewColumnCount}" class="empty-state" style="color:#DC2626;">Failed to load interview outcomes: ${escapeHtml(error.message)}</td></tr>`;
+        if (finalTbody) {
+            finalTbody.innerHTML = `<tr><td colspan="${statusColumnCount}" class="empty-state" style="color:#DC2626;">Failed to load final interviews: ${escapeHtml(error.message)}</td></tr>`;
+        }
+        if (finalOutcomeTbody) {
+            finalOutcomeTbody.innerHTML = `<tr><td colspan="${statusColumnCount}" class="empty-state" style="color:#DC2626;">Failed to load final interview outcomes: ${escapeHtml(error.message)}</td></tr>`;
+        }
+        if (finalPendingTbody) {
+            finalPendingTbody.innerHTML = `<tr><td colspan="4" class="empty-state" style="color:#DC2626;">Failed to load applicants who passed the first interview: ${escapeHtml(error.message)}</td></tr>`;
+        }
+        if (firstPendingTbody) {
+            firstPendingTbody.innerHTML = `<tr><td colspan="4" class="empty-state" style="color:#DC2626;">Failed to load applicants who passed screening: ${escapeHtml(error.message)}</td></tr>`;
+        }
     }
 }
 
-function renderInterviewRows(interviews, allowStatusUpdate, showStatusColumn = true) {
+function renderInterviewRows(interviews, allowStatusUpdate, showStatusColumn = true, source = 'interview-schedule', showAvailabilityColumn = false) {
     const statuses = ['Completed', 'Did Not Pass the Interview', 'No Show'];
     return interviews.map(interview => {
             const applicantId = Number(interview.applicant_id);
             const currentStatus = statuses.includes(interview.status) ? interview.status : '';
+            const statusLabel = interview.status === 'Completed' ? 'Passed' : interview.status;
+            const availabilityLabel = {
+                Pending: 'Awaiting applicant response',
+                Available: 'Available',
+                Unavailable: 'Not available'
+            }[interview.availability_response] || 'Not requested';
             const candidateCell = applicantId
-                ? `<button type="button" class="candidate-name-link" onclick="openApplicantDetails(${applicantId}, 'interview-schedule')">${escapeHtml(interview.applicant_name || 'Applicant')}</button>`
+                ? `<button type="button" class="candidate-name-link" onclick="openApplicantDetails(${applicantId}, '${source}')">${escapeHtml(interview.applicant_name || 'Applicant')}</button>`
                 : `<span>${escapeHtml(interview.applicant_name || 'Applicant')}</span>`;
             const statusCell = allowStatusUpdate ? `
                 <select id="interview-status-${Number(interview.id)}" class="form-control">
                     <option value="" disabled ${currentStatus ? '' : 'selected'}>Choose status...</option>
-                    ${statuses.map(status => `<option value="${status}" ${currentStatus === status ? 'selected' : ''}>${status}</option>`).join('')}
+                    ${statuses.map(status => `<option value="${status}" ${currentStatus === status ? 'selected' : ''}>${status === 'Completed' ? 'Passed' : status}</option>`).join('')}
                 </select>
-                <button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="updateInterviewStatus(${Number(interview.id)})">Update</button>
-            ` : escapeHtml(interview.status);
+                <button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="updateInterviewStatus(${Number(interview.id)}, '${source}')">Update</button>
+            ` : escapeHtml(statusLabel);
 
             return `
                 <tr>
@@ -4617,6 +5753,7 @@ function renderInterviewRows(interviews, allowStatusUpdate, showStatusColumn = t
                     <td>${escapeHtml(interview.interviewer)}</td>
                     <td>${escapeHtml(interview.location || 'Not specified')}</td>
                     <td>${escapeHtml(interview.notes || 'Not provided')}</td>
+                    ${showAvailabilityColumn ? `<td>${escapeHtml(availabilityLabel)}</td>` : ''}
                     ${showStatusColumn ? `<td class="interview-status-cell">${statusCell}</td>` : ''}
                 </tr>
             `;
@@ -4634,6 +5771,31 @@ function beginApplicantInterview(id) {
     document.getElementById('interview-form').reset();
     document.getElementById('interview-applicant').value = String(id);
     document.getElementById('interview-applicant-name').value = applicant.name || '';
+    const stageInput = document.getElementById('interview-stage');
+    if (stageInput) stageInput.value = 'First Interview';
+    const heading = document.getElementById('interview-form-heading');
+    if (heading) heading.textContent = 'Schedule Interview';
+    const subheading = document.getElementById('interview-form-subheading');
+    if (subheading) subheading.textContent = 'Create and manage candidate interviews.';
+    document.getElementById('interview-date').focus();
+}
+
+function beginFinalInterview(applicantId, applicantName = '') {
+    const applicant = applicantRecords.find(record => Number(record.id) === Number(applicantId));
+    if (applicant && applicant.status !== 'Interviewing') {
+        alert('Only applicants who passed the First Interview can be scheduled for a Final Interview.');
+        return;
+    }
+    showSection('interviews');
+    document.getElementById('interview-form').reset();
+    document.getElementById('interview-applicant').value = String(applicantId);
+    document.getElementById('interview-applicant-name').value = applicant?.name || applicantName || '';
+    const stageInput = document.getElementById('interview-stage');
+    if (stageInput) stageInput.value = 'Final Interview';
+    const heading = document.getElementById('interview-form-heading');
+    if (heading) heading.textContent = 'Schedule for Final Interview';
+    const subheading = document.getElementById('interview-form-subheading');
+    if (subheading) subheading.textContent = 'Schedule the final interview for this candidate.';
     document.getElementById('interview-date').focus();
 }
 
@@ -4643,12 +5805,14 @@ async function scheduleInterview(event) {
     const submitButton = form.querySelector('button[type="submit"]');
     const date = document.getElementById('interview-date').value;
     const time = document.getElementById('interview-time').value;
+    const stage = document.getElementById('interview-stage')?.value || 'First Interview';
     const payload = {
         applicant_id: document.getElementById('interview-applicant').value,
         scheduled_at: date && time ? `${date}T${time}` : '',
         interviewer: document.getElementById('interview-interviewer').value.trim(),
         location: document.getElementById('interview-location').value.trim(),
-        notes: document.getElementById('interview-notes').value.trim()
+        notes: document.getElementById('interview-notes').value.trim(),
+        stage: stage
     };
     if (!payload.applicant_id) {
         alert('Open an applicant and choose Proceed to Interview before scheduling.');
@@ -4659,8 +5823,15 @@ async function scheduleInterview(event) {
         const result = await apiFetch('/interviews', { method: 'POST', body: JSON.stringify(payload) });
         form.reset();
         await Promise.all([loadInterviews(), loadApplicants()]);
+        if (stage === 'Final Interview') {
+            showSection('final-interview');
+        } else {
+            showSection('interview-schedule');
+        }
         alert(result.email_sent
-            ? 'Interview scheduled. All interview details were emailed to the applicant.'
+            ? stage === 'First Interview'
+                ? 'First Interview scheduled. The applicant was emailed the schedule and availability confirmation link.'
+                : 'Final Interview scheduled. The applicant was emailed the final interview date and time.'
             : 'Interview scheduled, but the email could not be sent. Check the applicant email address and SMTP settings.');
     } catch (error) {
         alert('Failed to schedule interview: ' + error.message);
@@ -4669,8 +5840,13 @@ async function scheduleInterview(event) {
     }
 }
 
-async function updateInterviewStatus(id) {
-    const status = document.getElementById(`interview-status-${id}`).value;
+async function updateInterviewStatus(id, source = 'interview-schedule') {
+    const statusSelect = document.getElementById(`interview-status-${id}`);
+    const status = statusSelect ? statusSelect.value : '';
+    if (!status) {
+        alert('Please choose a status.');
+        return;
+    }
     try {
         const result = await apiFetch(`/interviews/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
         await Promise.all([
@@ -4681,8 +5857,20 @@ async function updateInterviewStatus(id) {
             loadOnboarding(),
             loadDashboardStats()
         ]);
+        if (source === 'interview-schedule' && status === 'Completed') {
+            const candidateRow = statusSelect?.closest('tr');
+            const candidateBtn = candidateRow?.querySelector('.candidate-name-link');
+            const candidateName = candidateBtn ? candidateBtn.textContent.trim() : '';
+            const applicantIdMatch = candidateBtn?.getAttribute('onclick')?.match(/openApplicantDetails\((\d+)/);
+            const applicantId = applicantIdMatch ? applicantIdMatch[1] : '';
+            if (applicantId) {
+                beginFinalInterview(applicantId, candidateName);
+                return;
+            }
+        }
         if (result.onboarding) {
-            alert(`${result.message}\n\nEmployee ID: ${result.onboarding.employee_id}\nPortal email: ${result.onboarding.email}`);
+            alert(`${result.message}\n\nEmployee ID: ${result.onboarding.employee_id}\nPortal email: ${result.onboarding.email}\nTemporary password: ${result.onboarding.temporary_password || 'An account already exists for this email.'}`);
+            showSection('employee-accounts');
         }
     } catch (error) {
         alert('Failed to update interview status: ' + error.message);
@@ -4725,7 +5913,8 @@ async function loadOnboarding() {
             const initials = (grp.emp_name || 'E').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
             const isExpanded = expandedEmployeeCodes.has(String(grp.emp_code));
             return `
-                <div class="onboarding-card${isExpanded ? ' expanded' : ''}" id="${cardId}" data-employee-code="${escapeHtml(grp.emp_code)}">
+                <div class="onboarding-card${isExpanded ? ' expanded' : ''}" id="${cardId}" data-employee-code="${escapeHtml(grp.emp_code)}"
+                    data-search-text="${escapeHtml([grp.emp_name, grp.emp_code, grp.emp_department, grp.emp_role].filter(Boolean).join(' '))}">
                     <div class="onb-card-header" onclick="toggleOnboardingCard('${cardId}')" role="button" aria-expanded="${isExpanded ? 'true' : 'false'}">
                         <div class="onb-user-info">
                             <div class="onb-avatar">${initials}</div>
@@ -4758,50 +5947,21 @@ async function loadOnboarding() {
                                     <th>Task Description</th>
                                     <th>Due Date</th>
                                     <th>Status</th>
-                                    <th style="text-align:right;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 ${grp.tasks.map(t => {
                                     const statusClass = t.status ? t.status.replace(/\s+/g, '-') : 'Pending';
-                                    const isHealthCardTask = t.task.trim().toLowerCase() === 'health card picture';
-                                    const isContractSignedTask = t.task.trim().toLowerCase() === 'contract signed';
                                     const dueCell = `<span class="onb-due-badge"><i class="fa-solid fa-calendar"></i> ${escapeHtml(formatDate(t.due_date) || 'No due date')}</span>`;
-                                    const healthCardControls = isHealthCardTask
-                                        ? `
-                                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0 0 28px;" onclick="event.stopPropagation();">
-                                                <button type="button" class="btn btn-sm health-card-upload-btn" onclick="this.parentElement.querySelector('input[type=file]').click();" style="padding:6px 12px; font-size:12px; border-radius:6px; background:#EAF4F1; color:var(--primary); border:1px solid #CDE4E0;">
-                                                    <i class="fa-solid fa-upload"></i> ${grp.health_card_photo_path ? 'Replace picture' : 'Upload picture'}
-                                                </button>
-                                                <input type="file" accept="image/jpeg,image/png,image/webp" data-task-id="${Number(t.id)}" data-employee-id="${Number(grp.employee_id)}" style="display:none;" onchange="handleHealthCardUpload(this)">
-                                                ${grp.health_card_photo_path ? '<span style="color:var(--accent); font-size:12px;"><i class="fa-solid fa-circle-check"></i> Saved to Employee Profile</span>' : ''}
-                                            </div>
-                                        `
-                                        : '';
-                                    const contractSignedControls = isContractSignedTask
-                                        ? `
-                                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0 0 28px;" onclick="event.stopPropagation();">
-                                                <button type="button" class="btn btn-sm contract-upload-btn" onclick="this.parentElement.querySelector('input[type=file]').click();" style="padding:6px 12px; font-size:12px; border-radius:6px; background:#EAF4F1; color:var(--primary); border:1px solid #CDE4E0;">
-                                                    <i class="fa-solid fa-upload"></i> ${grp.contract_signed_photo_path ? 'Replace picture' : 'Upload signed contract'}
-                                                </button>
-                                                <input type="file" accept="image/jpeg,image/png,image/webp" data-task-id="${Number(t.id)}" data-employee-id="${Number(grp.employee_id)}" style="display:none;" onchange="handleContractUpload(this)">
-                                                ${grp.contract_signed_photo_path ? '<span style="color:var(--accent); font-size:12px;"><i class="fa-solid fa-circle-check"></i> Saved to Employee Profile</span>' : ''}
-                                            </div>
-                                        `
-                                        : '';
-                                    const statusControl = isHealthCardTask
-                                        ? `<span class="onb-due-badge" style="${grp.health_card_photo_path ? 'color:var(--accent);' : ''}">${grp.health_card_photo_path ? 'Completed' : 'Pending'}</span>`
-                                        : isContractSignedTask
-                                            ? `<span class="onb-due-badge" style="${grp.contract_signed_photo_path ? 'color:var(--accent);' : ''}">${grp.contract_signed_photo_path ? 'Completed' : 'Pending'}</span>`
+                                    const documentTasks = ['medical document', 'contract signed', 'health card', 'health card picture', 'nbi document', 'nbi document picture', 'sss document picture', 'pag-ibig document picture', 'psa picture'];
+                                    const statusControl = documentTasks.includes(t.task.trim().toLowerCase())
+                                        ? `<span class="onb-due-badge ${statusClass}">${escapeHtml(t.status || 'Pending')}</span>`
                                         : `
                                             <select class="onb-status-select ${statusClass}" data-status="${escapeHtml(t.status)}" onchange="updateOnboardingTaskStatus(${t.id}, this.value)">
                                                 <option value="Pending" ${t.status === 'Pending' ? 'selected' : ''}>Pending</option>
                                                 <option value="Completed" ${t.status === 'Completed' ? 'selected' : ''}>Completed</option>
                                             </select>
                                         `;
-                                    const actionButtons = isContractSignedTask && grp.contract_signed_photo_path
-                                        ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation(); viewContractSignedPicture(${Number(grp.employee_id)})" style="padding:6px 12px; font-size:12px; border-radius:6px; background:#EAF4F1; color:var(--primary); border:1px solid #CDE4E0;"><i class="fa-solid fa-eye"></i> See the Picture</button>`
-                                        : '';
                                     return `
                                     <tr class="onb-task-row">
                                         <td>
@@ -4809,17 +5969,12 @@ async function loadOnboarding() {
                                                 <i class="fa-solid ${t.status === 'Completed' ? 'fa-circle-check' : 'fa-circle-dot'}"></i>
                                                 <span>${escapeHtml(t.task)}</span>
                                             </div>
-                                            ${healthCardControls}
-                                            ${contractSignedControls}
                                         </td>
                                         <td>
                                             ${dueCell}
                                         </td>
                                         <td>
                                             ${statusControl}
-                                        </td>
-                                        <td style="text-align:right;">
-                                            ${actionButtons}
                                         </td>
                                     </tr>
                                 `;
@@ -4832,6 +5987,8 @@ async function loadOnboarding() {
         }).join('');
     } catch (err) {
         summaryEl.innerHTML = `<div class="empty-state" style="color:#DC2626;">Failed to load onboarding: ${escapeHtml(err.message)}</div>`;
+    } finally {
+        refreshEmployeeModuleSearch('onboarding-summary');
     }
 }
 
@@ -4853,7 +6010,7 @@ async function loadCompletedOnboarding() {
         }
 
         tbody.innerHTML = completedEmployees.map(group => `
-            <tr>
+            <tr data-search-text="${escapeHtml([group.emp_name, group.emp_code, group.emp_department, group.emp_role].filter(Boolean).join(' '))}">
                 <td>${escapeHtml(group.emp_name)}</td>
                 <td>${escapeHtml(group.emp_code)}</td>
                 <td>${escapeHtml(group.emp_department || 'HR')}</td>
@@ -4864,6 +6021,8 @@ async function loadCompletedOnboarding() {
     } catch (error) {
         console.error('Failed to load completed onboarding:', error.message);
         tbody.innerHTML = `<tr><td colspan="5" class="empty-state" style="color:#DC2626;">Failed to load completed onboarding: ${escapeHtml(error.message)}</td></tr>`;
+    } finally {
+        refreshEmployeeModuleSearch('completed-onboarding-table-body');
     }
 }
 
@@ -4920,7 +6079,8 @@ async function autoRefreshData() {
             loadInterviews(),
             loadAdminAnnouncements(),
             loadNotifications(),
-            loadOnboarding()
+            loadOnboarding(),
+            loadEmployeeRequests()
         ]);
         console.log('Dashboard data refreshed.');
     } catch (err) {
@@ -5003,7 +6163,6 @@ async function loadAdminAnnouncements() {
                 : `
                     <td>
                         <button class="btn btn-primary btn-sm" onclick="editAnnouncement(${a.id})">Edit</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteAnnouncement(${a.id})">Delete</button>
                     </td>
                 `;
 
@@ -5081,35 +6240,27 @@ async function publishAnnouncement(e) {
     }
 }
 
-async function deleteAnnouncement(id) {
-    if (!confirm('Delete this announcement?')) return;
-
-    try {
-        await apiFetch(`/announcements/${id}`, { method: 'DELETE' });
-        alert('Announcement deleted.');
-        if (editingAnnouncementId === id) resetAnnouncementForm();
-        loadAdminAnnouncements();
-    } catch (err) {
-        alert('Failed to delete announcement: ' + err.message);
-    }
-}
-
 // ================= INITIALIZATION =================
 window.onload = function() {
     protectPage('admin');
     initializeNessChat();
     const canManageEmployeeCategories = canAccessEmployeeStatusModules();
     const adminOnlyElements = [
+        document.getElementById('admin-employee-requests-module-link'),
+        document.getElementById('admin-job-website-module-link'),
         document.getElementById('admin-unhired-module-link'),
-        document.getElementById('employee-certification-card'),
+        document.getElementById('employee-requests'),
+        document.getElementById('job-website'),
         document.getElementById('unhired-employees'),
-    ];
+    ].filter(Boolean);
     if (!canManageEmployeeCategories) {
         adminOnlyElements.forEach(element => element.remove());
     } else {
         adminOnlyElements.forEach(element => {
             element.hidden = false;
         });
+        loadEmployeeRequests();
+        loadJobWebsiteAdminData();
     }
     const employeeActionsHeading = document.getElementById('employee-actions-heading');
     if (employeeActionsHeading) employeeActionsHeading.hidden = !canManageEmployeeCategories;

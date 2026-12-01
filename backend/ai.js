@@ -105,6 +105,13 @@ COMPANY POLICIES & GUIDELINES:
 - Payroll Cycle: Semi-monthly (15th and 30th/31st of every month).
 - Support Contact: hr-support@hrmspro.com
 
+ONBOARDING REQUIREMENTS:
+- Due dates are counted in calendar days from the onboarding checklist start date.
+- Medical Document: 3 weeks; Contract Signed: 5 days; Health Card: 30 days; NBI Document: 3 weeks; PSA Picture: 3 weeks.
+- Orientation & Company Policy Review: 2 weeks; Role-Specific Training: 4 weeks; Complete Required Initial Training: 3 weeks.
+- Employees upload Medical Document, Contract Signed, Health Card, NBI Document, and PSA Picture from User Account > My Profile & Bank Info.
+- Successful uploads are saved to the employee's profile and complete the matching onboarding document task.
+
 INSTRUCTIONS:
 1. Provide accurate, helpful, professional, and friendly answers.
 2. Use markdown (bold, bullet points, numbered lists, tables where helpful).
@@ -195,19 +202,24 @@ function fallbackHREngine(message, liveContext) {
   if (msg.includes('applicant') || msg.includes('candidate') || msg.includes('hiring') || msg.includes('recruit')) {
     const apps = liveContext.applicantsSummary || [];
     let appList = apps.map(a => `- **${a.name}** — ${a.position} (*Status: ${a.status}*, Applied: ${a.date})`).join('\n');
-    if (!appList) appList = 'No current job applicants in the pipeline.';
+    if (!appList) appList = 'No current job applicants are recorded.';
 
-    return `### 💼 Applicant & Hiring Pipeline\nTotal Applicants: **${liveContext.applicantsCount}**\n\n${appList}\n\n*Manage applications in the **Applicants** menu.*`;
+    return `### 💼 Applicant Management\nTotal Applicants: **${liveContext.applicantsCount}**\n\n${appList}\n\n*Manage applications in the **Applicant Management** menu. Use **Resume Screening** to compare submitted resume evidence with position qualifications.*`;
   }
 
   // 4. Onboarding Status
-  if (msg.includes('onboard') || msg.includes('checklist') || msg.includes('new hire')) {
+  if (
+    msg.includes('onboard') || msg.includes('checklist') || msg.includes('new hire')
+    || msg.includes('medical document') || msg.includes('health card')
+    || msg.includes('nbi document') || msg.includes('psa picture')
+    || msg.includes('contract signed') || msg.includes('due date')
+    || msg.includes('orientation') || msg.includes('training')
+  ) {
     const pending = liveContext.onboardingPending || [];
-    if (pending.length === 0) {
-      return `### 🚀 Onboarding Status\nAll onboarding tasks are currently up-to-date! There are no pending incomplete onboarding items.`;
-    }
-    let pList = pending.map(p => `- **${p.name}** (${p.department}): *"${p.task}"* — Status: \`${p.status}\``).join('\n');
-    return `### 🚀 Pending Onboarding Tasks\nHere are active onboarding checklist items requiring attention:\n\n${pList}\n\n*View full checklist in the **Onboarding** tab.*`;
+    const pList = pending.length
+      ? pending.map(p => `- **${p.name}** (${p.department}): *"${p.task}"* — Status: \`${p.status}\``).join('\n')
+      : 'There are no pending incomplete onboarding items.';
+    return `### 🚀 Onboarding Requirements\n${pList}\n\n**Due dates from checklist start:**\n- Medical Document — 3 weeks\n- Contract Signed — 5 days\n- Health Card — 30 days\n- NBI Document — 3 weeks\n- PSA Picture — 3 weeks\n- Orientation & Company Policy Review — 2 weeks\n- Role-Specific Training — 4 weeks\n- Complete Required Initial Training — 3 weeks\n\nEmployees should upload the five onboarding documents from **User Account → My Profile & Bank Info**. Uploads are saved to the employee profile and complete the matching document task.`;
   }
 
   // 5. Draft Announcement (Interactive Action)

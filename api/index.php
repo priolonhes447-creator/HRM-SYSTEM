@@ -3811,10 +3811,10 @@ try {
         respondError('The recruitment database is busy. Please retry shortly using this same form.', 503);
     }
     if ($e instanceof PDOException && $e->getCode() === '42703') {
-        respondError('The database schema is out of date. Contact HR to apply the required database migration.', 503);
+        respondError('The database schema is out of date. Contact HR to apply the required database migration.', 500);
     }
     if ($e instanceof PDOException && $e->getCode() === '42P01') {
-        respondError('Recent activities are not set up in this database. Back up the database, run the latest database-migrations.sql, then try again.', 503);
+        respondError('A required database table is missing. Back up the database, run the latest database-migrations.sql, then try again.', 500);
     }
     if ($e instanceof PDOException && $e->getCode() === '23505'
         && (strpos((string)($e->errorInfo[2] ?? ''), 'DUPLICATE_PERSON_NAME') !== false

@@ -3,7 +3,7 @@
   "description": "PHP and PostgreSQL HR management system",
   "license": "proprietary",
   "require": {
-    "php": "^8.0 || ^8.1 || ^8.2",
+    "php": "^8.0 || ^8.1 || ^8.2 || ^8.3 || ^8.4",
     "ext-ctype": "*",
     "ext-filter": "*",
     "ext-hash": "*",

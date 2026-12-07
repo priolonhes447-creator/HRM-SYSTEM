@@ -24,7 +24,7 @@ try {
     $pdo = getDBConnection();
 } catch (Throwable $e) {
     error_log('HRMS PostgreSQL connection failed: ' . $e->getMessage());
-    respondError('PostgreSQL connection failed. No data was saved.', 503);
+    respondError('PostgreSQL connection failed. No data was saved.', 500);
 }
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 
@@ -953,7 +953,7 @@ try {
                 error_log('HRMS login verification email failed: ' . $error->getMessage());
                 $pdo->prepare('UPDATE login_verifications SET used_at = CURRENT_TIMESTAMP WHERE challenge_hash = ?')
                     ->execute([$challengeHash]);
-                respondError('Unable to send the login verification email. Please try again later.', 503);
+                respondError('Unable to send the login verification email. Please try again later.', 500);
             }
 
             respondJSON([
@@ -1008,7 +1008,7 @@ try {
             error_log('HRMS login verification resend failed: ' . $error->getMessage());
             $pdo->prepare('UPDATE login_verifications SET used_at = CURRENT_TIMESTAMP WHERE id = ?')
                 ->execute([(int)$verification['id']]);
-            respondError('Unable to send the login verification email. Please sign in again later.', 503);
+            respondError('Unable to send the login verification email. Please sign in again later.', 500);
         }
         respondJSON(['message' => 'A new verification code has been sent.']);
     }
@@ -1077,7 +1077,7 @@ try {
             $result = issuePasswordReset($pdo, $email);
             respondJSON(['message' => $result['message'] ?? $result['error']], $result['status']);
         } catch (Throwable $e) {
-            respondError('Unable to send the verification email. Please try again later.', 503);
+            respondError('Unable to send the verification email. Please try again later.', 500);
         }
     }
 
@@ -1092,7 +1092,7 @@ try {
             if (isset($result['error'])) respondError($result['error'], $result['status']);
             respondJSON(['message' => $result['message']], $result['status']);
         } catch (Throwable $e) {
-            respondError('Unable to send the verification email. Please try again later.', 503);
+            respondError('Unable to send the verification email. Please try again later.', 500);
         }
     }
 
@@ -2384,7 +2384,7 @@ try {
                 $pdo->rollBack();
             }
             error_log('Interview scheduling or email delivery failed: ' . $mailError->getMessage());
-            respondError('The interview could not be scheduled because its notification email was not sent. Check the mail settings and try again.', 503);
+            respondError('The interview could not be scheduled because its notification email was not sent. Check the mail settings and try again.', 500);
         }
 
         try {
@@ -3808,7 +3808,7 @@ try {
     error_log('HRMS API error: ' . $e->getMessage());
     if ($e instanceof PDOException && in_array($e->getCode(), ['55P03', '57014'], true)
         && in_array($route, ['applicants', 'applicants/receipt'], true)) {
-        respondError('The recruitment database is busy. Please retry shortly using this same form.', 503);
+        respondError('The recruitment database is busy. Please retry shortly using this same form.', 500);
     }
     if ($e instanceof PDOException && $e->getCode() === '42703') {
         respondError('The database schema is out of date. Contact HR to apply the required database migration.', 500);
@@ -3828,7 +3828,7 @@ try {
         $databaseMessage = (string)($e->errorInfo[2] ?? $e->getMessage());
         if (preg_match('/violates check constraint "([^"]+)"/i', $databaseMessage, $constraintMatch) === 1
             && $constraintMatch[1] === 'employees_status_check') {
-            respondError('The employee status configuration is out of date. Back up the database, run repair-employee-status.sql against the same database used by the API, then try again. No data was saved.', 503);
+            respondError('The employee status configuration is out of date. Back up the database, run repair-employee-status.sql against the same database used by the API, then try again. No data was saved.', 500);
         }
     }
     $message = APP_ENV === 'development'

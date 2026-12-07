@@ -67,7 +67,7 @@ Use a HostForge Developer Hosting plan with PHP 8.2 and PostgreSQL enabled.
    CORS_ALLOWED_ORIGIN=https://your-domain.example
    ```
 
-5. Add SMTP settings for password recovery, Admin/HR login verification, and interview notifications. Use a newly generated provider app password; never commit it.
+5. Configure email delivery for password recovery, Admin/HR login verification, and interview notifications. For HostForge, set `MAIL_TRANSPORT=resend`, add `RESEND_API_KEY` as an environment variable, and set `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` to a sender verified with Resend. Locally, `MAIL_TRANSPORT` defaults to `smtp` and uses the SMTP settings in `.env`. Never commit provider credentials.
 6. Import the schema using cPanel/phpPgAdmin or `psql`. The included `supabase.sql.sql` is destructive and includes demo accounts, so it is suitable only for a new database.
 7. Replace or remove the demo accounts immediately after the initial import.
 8. Enable the HostForge SSL certificate and force HTTPS in cPanel.
@@ -133,7 +133,8 @@ The `.htaccess` file blocks access to environment files, SQL files, Composer met
 | `JWT_SECRET` | Yes | Random secret of at least 32 characters. The API rejects missing or known default secrets. |
 | `JWT_EXPIRES_IN` | No | Token lifetime in seconds; defaults to 86400. |
 | `CORS_ALLOWED_ORIGIN` | No | Exact permitted cross-origin URL. Same-origin deployments may leave this blank. |
-| `MAIL_*` | For email notifications | SMTP host, port, username, password, encryption, and sender details. Required for password reset, Admin/HR login verification, and interview scheduling emails. |
+| `MAIL_*` | For email notifications | `MAIL_TRANSPORT` defaults to `smtp`; set it to `resend` to send through Resend's HTTPS API. SMTP mode requires host, port, username, password, encryption, and sender settings. Resend mode requires `RESEND_API_KEY` and a verified sender address. |
+| `RESEND_API_KEY` | For Resend email delivery | Secret API key stored in the runtime environment; never commit it. |
 
 ## Database changes
 
@@ -153,7 +154,7 @@ To change existing employee and employee-account departments from **General** to
 ## Security notes
 
 - Local `.env*` files are ignored except for `.env.example`.
-- Never commit SMTP app passwords, database passwords, JWT secrets, SQL exports, or employee data.
+- Never commit SMTP app passwords, Resend API keys, database passwords, JWT secrets, SQL exports, or employee data.
 - Production errors are logged server-side and return a generic response to clients.
 - CORS is no longer open to every origin.
 - Rotate any credential that has previously been stored in plaintext or shared.

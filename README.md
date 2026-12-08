@@ -67,7 +67,7 @@ Use a HostForge Developer Hosting plan with PHP 8.2 and PostgreSQL enabled.
    CORS_ALLOWED_ORIGIN=https://your-domain.example
    ```
 
-5. Configure email delivery for password recovery, Admin/HR login verification, and interview notifications. The production `.env.example` selects Resend: set `RESEND_API_KEY` in HostForge's environment and use a sender domain verified with Resend for `MAIL_FROM_ADDRESS`. Locally, set `MAIL_TRANSPORT=smtp` to use the SMTP settings in `.env`. Never commit provider credentials.
+5. Configure email delivery for password recovery, Admin/HR login verification, and interview notifications. The production `.env.example` selects Resend: set `RESEND_API_KEY` in HostForge's environment and use a sender domain verified with Resend for `MAIL_FROM_ADDRESS`. If production SMTP is selected and authentication fails, the API retries through Resend when `RESEND_API_KEY` is configured. Locally, set `MAIL_TRANSPORT=smtp` to use the SMTP settings in `.env`. Never commit provider credentials.
 6. Import the schema using cPanel/phpPgAdmin or `psql`. The included `supabase.sql.sql` is destructive and includes demo accounts, so it is suitable only for a new database.
 7. Replace or remove the demo accounts immediately after the initial import.
 8. Enable the HostForge SSL certificate and force HTTPS in cPanel.

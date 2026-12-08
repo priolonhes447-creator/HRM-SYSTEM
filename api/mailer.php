@@ -8,61 +8,65 @@ if (!file_exists($autoload)) {
 }
 require_once $autoload;
 
+function sendViaResend(string $recipient, string $subject, string $htmlBody, string $textBody): void {
+    if (!RESEND_API_KEY || !MAIL_FROM_ADDRESS) {
+        throw new RuntimeException('Resend email settings are incomplete.');
+    }
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException('The cURL extension is required for Resend email delivery.');
+    }
+
+    $payload = json_encode([
+        'from' => MAIL_FROM_NAME . ' <' . MAIL_FROM_ADDRESS . '>',
+        'to' => [$recipient],
+        'subject' => $subject,
+        'html' => $htmlBody,
+        'text' => $textBody
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($payload === false) {
+        throw new RuntimeException('Unable to encode the Resend email request.');
+    }
+
+    $curl = curl_init('https://api.resend.com/emails');
+    if ($curl === false) {
+        throw new RuntimeException('Unable to initialize the Resend email request.');
+    }
+
+    try {
+        if (!curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . RESEND_API_KEY,
+                'Content-Type: application/json',
+                'Accept: application/json'
+            ],
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2
+        ])) {
+            throw new RuntimeException('Unable to configure the Resend email request.');
+        }
+
+        if (curl_exec($curl) === false) {
+            throw new RuntimeException('Resend email request failed: ' . curl_error($curl));
+        }
+
+        $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        if ($status < 200 || $status >= 300) {
+            throw new RuntimeException('Resend email API returned HTTP ' . $status . '.');
+        }
+    } finally {
+        curl_close($curl);
+    }
+}
+
 function sendEmailMessage(string $recipient, string $subject, string $htmlBody, string $textBody): void {
     if (MAIL_TRANSPORT === 'resend') {
-        if (!RESEND_API_KEY || !MAIL_FROM_ADDRESS) {
-            throw new RuntimeException('Resend email settings are incomplete.');
-        }
-        if (!function_exists('curl_init')) {
-            throw new RuntimeException('The cURL extension is required for Resend email delivery.');
-        }
-
-        $payload = json_encode([
-            'from' => MAIL_FROM_NAME . ' <' . MAIL_FROM_ADDRESS . '>',
-            'to' => [$recipient],
-            'subject' => $subject,
-            'html' => $htmlBody,
-            'text' => $textBody
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        if ($payload === false) {
-            throw new RuntimeException('Unable to encode the Resend email request.');
-        }
-
-        $curl = curl_init('https://api.resend.com/emails');
-        if ($curl === false) {
-            throw new RuntimeException('Unable to initialize the Resend email request.');
-        }
-
-        try {
-            if (!curl_setopt_array($curl, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => $payload,
-                CURLOPT_HTTPHEADER => [
-                    'Authorization: Bearer ' . RESEND_API_KEY,
-                    'Content-Type: application/json',
-                    'Accept: application/json'
-                ],
-                CURLOPT_CONNECTTIMEOUT => 5,
-                CURLOPT_TIMEOUT => 15,
-                CURLOPT_FOLLOWLOCATION => false,
-                CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_SSL_VERIFYHOST => 2
-            ])) {
-                throw new RuntimeException('Unable to configure the Resend email request.');
-            }
-
-            if (curl_exec($curl) === false) {
-                throw new RuntimeException('Resend email request failed: ' . curl_error($curl));
-            }
-
-            $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-            if ($status < 200 || $status >= 300) {
-                throw new RuntimeException('Resend email API returned HTTP ' . $status . '.');
-            }
-        } finally {
-            curl_close($curl);
-        }
+        sendViaResend($recipient, $subject, $htmlBody, $textBody);
         return;
     }
 
@@ -91,7 +95,18 @@ function sendEmailMessage(string $recipient, string $subject, string $htmlBody, 
     $mail->Subject = $subject;
     $mail->Body = $htmlBody;
     $mail->AltBody = $textBody;
-    $mail->send();
+    try {
+        $mail->send();
+    } catch (Throwable $error) {
+        if (APP_ENV === 'production'
+            && RESEND_API_KEY !== ''
+            && strpos(strtolower($error->getMessage()), 'could not authenticate') !== false) {
+            error_log('HRMS SMTP authentication failed; retrying email through Resend.');
+            sendViaResend($recipient, $subject, $htmlBody, $textBody);
+            return;
+        }
+        throw $error;
+    }
 }
 
 function sendAdminLoginVerificationEmail(string $recipient, string $otp): void {

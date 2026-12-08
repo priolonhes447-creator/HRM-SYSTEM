@@ -506,6 +506,46 @@ function requiresLoginEmailVerification(array $user): bool {
         || strtolower(trim((string)($user['email'] ?? ''))) === 'phnhes@gmail.com';
 }
 
+function getLoginEmailFailureMessage(Throwable $error): string {
+    $message = strtolower($error->getMessage());
+
+    if (strpos($message, 'email service is not installed') !== false) {
+        return 'Email service dependencies are missing on the server. Install Composer dependencies.';
+    }
+    if (strpos($message, 'smtp email settings are incomplete') !== false) {
+        return 'SMTP settings are incomplete. Configure MAIL_HOST, MAIL_USERNAME, MAIL_PASSWORD, and MAIL_FROM_ADDRESS.';
+    }
+    if (strpos($message, 'could not authenticate') !== false) {
+        return 'SMTP authentication failed. Check MAIL_USERNAME and MAIL_PASSWORD in the server environment.';
+    }
+    if (strpos($message, 'could not connect to smtp host') !== false) {
+        return 'The SMTP server could not be reached. Check the SMTP host, port, and outbound network access.';
+    }
+    if (strpos($message, 'resend email settings are incomplete') !== false) {
+        return 'Resend settings are incomplete. Configure RESEND_API_KEY and MAIL_FROM_ADDRESS.';
+    }
+    if (strpos($message, 'cURL extension is required') !== false) {
+        return 'The PHP cURL extension is required for Resend email delivery.';
+    }
+    if (preg_match('/resend email api returned http (\d{3})/', $message, $statusMatch) === 1) {
+        if ($statusMatch[1] === '401') {
+            return 'Resend rejected authentication. Check RESEND_API_KEY.';
+        }
+        if ($statusMatch[1] === '403' || $statusMatch[1] === '422') {
+            return 'Resend rejected the sender or request. Verify MAIL_FROM_ADDRESS and the sender domain in Resend.';
+        }
+        return 'Resend returned HTTP ' . $statusMatch[1] . '. Check the Resend account and sender configuration.';
+    }
+    if (strpos($message, 'resend email request failed') !== false) {
+        return 'The Resend HTTPS request failed. Check outbound HTTPS access and the PHP cURL configuration.';
+    }
+    if (strpos($message, 'unsupported email transport') !== false) {
+        return 'MAIL_TRANSPORT must be set to smtp or resend.';
+    }
+
+    return 'Unable to send the login verification email. Check the server mail configuration and error log.';
+}
+
 function calculateApplicantAgeYears(?string $dateOfBirth): ?int {
     if ($dateOfBirth === null || trim((string)$dateOfBirth) === '') {
         return null;
@@ -953,7 +993,7 @@ try {
                 error_log('HRMS login verification email failed: ' . $error->getMessage());
                 $pdo->prepare('UPDATE login_verifications SET used_at = CURRENT_TIMESTAMP WHERE challenge_hash = ?')
                     ->execute([$challengeHash]);
-                respondError('Unable to send the login verification email. Please try again later.', 500);
+                respondError(getLoginEmailFailureMessage($error), 500);
             }
 
             respondJSON([

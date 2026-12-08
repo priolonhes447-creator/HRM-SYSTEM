@@ -72,8 +72,9 @@ define('MAIL_PASSWORD', $mailPassword);
 define('MAIL_ENCRYPTION', strtolower(getenv('MAIL_ENCRYPTION') ?: 'tls'));
 define('MAIL_FROM_ADDRESS', getenv('MAIL_FROM_ADDRESS') ?: '');
 define('MAIL_FROM_NAME', getenv('MAIL_FROM_NAME') ?: 'HRMS');
-define('MAIL_TRANSPORT', strtolower(getenv('MAIL_TRANSPORT') ?: 'smtp'));
-define('RESEND_API_KEY', getenv('RESEND_API_KEY') ?: '');
+define('RESEND_API_KEY', trim((string)(getenv('RESEND_API_KEY') ?: '')));
+$mailTransport = strtolower(trim((string)(getenv('MAIL_TRANSPORT') ?: '')));
+define('MAIL_TRANSPORT', $mailTransport !== '' ? $mailTransport : (RESEND_API_KEY !== '' ? 'resend' : 'smtp'));
 define('APP_URL', rtrim(getenv('APP_URL') ?: '', '/'));
 
 /**

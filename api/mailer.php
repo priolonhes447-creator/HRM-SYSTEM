@@ -65,7 +65,8 @@ function sendViaResend(string $recipient, string $subject, string $htmlBody, str
 }
 
 function sendEmailMessage(string $recipient, string $subject, string $htmlBody, string $textBody): void {
-    if (MAIL_TRANSPORT === 'resend') {
+    if (MAIL_TRANSPORT === 'resend'
+        || (APP_ENV === 'production' && RESEND_API_KEY !== '')) {
         sendViaResend($recipient, $subject, $htmlBody, $textBody);
         return;
     }
@@ -98,8 +99,7 @@ function sendEmailMessage(string $recipient, string $subject, string $htmlBody, 
     try {
         $mail->send();
     } catch (Throwable $error) {
-        if (APP_ENV === 'production'
-            && RESEND_API_KEY !== ''
+        if (RESEND_API_KEY !== ''
             && strpos(strtolower($error->getMessage()), 'could not authenticate') !== false) {
             error_log('HRMS SMTP authentication failed; retrying email through Resend.');
             sendViaResend($recipient, $subject, $htmlBody, $textBody);
